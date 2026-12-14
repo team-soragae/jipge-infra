@@ -10,7 +10,7 @@
    - 실행했을 때 왼쪽 아래에 **Engine running**(초록색)이 보이면 완료
 2. **이 레포 받기**
    ```
-   git clone <이 레포 주소>
+   git clone https://github.com/team-soragae/jipge-infra.git
    cd jipge-infra
    ```
 3. **비밀번호 파일 만들기** (`.env.example`을 복사해서 `.env` 만들기)
