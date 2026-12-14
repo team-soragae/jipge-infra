@@ -67,7 +67,7 @@ docker compose down -v
 
 **작업하는 동안**
 - 코드는 평소처럼 IntelliJ나 VS Code에서 실행해요. Docker 안에는 DB와 Redis만 있어요.
-- 코드는 `localhost:5432`(DB), `localhost:6379`(Redis)로 접속해요.
+- 코드는 `localhost:15432`(DB), `localhost:16379`(Redis)로 접속해요.
 - 터미널을 닫아도 DB는 계속 켜져 있어요.
 
 **작업 끝날 때 (선택)**
@@ -87,14 +87,14 @@ docker compose down
 
 | 누가 | 호스트 | 포트 | DB | 계정 | 비밀번호 |
 | --- | --- | --- | --- | --- | --- |
-| 백엔드 (Spring) | localhost | 5432 | jipge | `jipge_back` | `.env`의 `JIPGE_BACK_DB_PASSWORD` |
-| AI (FastAPI) | localhost | 5432 | jipge | `jipge_ai` | `.env`의 `JIPGE_AI_DB_PASSWORD` |
-| Redis | localhost | 6379 | - | - | 없음 |
+| 백엔드 (Spring) | localhost | 15432 | jipge | `jipge_back` | `.env`의 `JIPGE_BACK_DB_PASSWORD` |
+| AI (FastAPI) | localhost | 15432 | jipge | `jipge_ai` | `.env`의 `JIPGE_AI_DB_PASSWORD` |
+| Redis | localhost | 16379 | - | - | 없음 |
 
 ## 자주 나는 문제
 
 | 증상 | 해결 |
 | --- | --- |
 | `docker: command not found` 또는 연결 오류 | Docker Desktop이 켜져 있는지 확인 |
-| `port is already allocated` (5432) | 내 컴퓨터에 PostgreSQL이 따로 설치돼 켜져 있어요. 그 서비스를 끄고 다시 실행 |
+| `port is already allocated` (15432) | 내 컴퓨터에 PostgreSQL이 따로 설치돼 켜져 있어요. 그 서비스를 끄고 다시 실행 |
 | 계정이나 스키마가 없어요 | `docker compose down -v` 후 다시 `up` |
