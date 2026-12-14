@@ -1,0 +1,40 @@
+# jipge 버전 기준표
+
+팀 전체가 이 버전으로 맞춰요. 바꾸고 싶으면 배포 담당(혜빈)에게 먼저 말해 주세요.
+
+## 앱
+
+| 구분 | 항목 | 버전 | 버전을 적는 곳 |
+| --- | --- | --- | --- |
+| 프론트 | Node.js | 24 LTS | `.nvmrc`, Dockerfile (`node:24-alpine`) |
+| 프론트 | React | 19.2 (Vite 8) | `package.json` |
+| 백엔드 | Java | 21 LTS | `build.gradle` toolchain, Dockerfile (`eclipse-temurin:21`) |
+| 백엔드 | Spring Boot | 4.1.x | `build.gradle` |
+| 백엔드 | Gradle | 9.x | gradle wrapper |
+| AI | Python | 3.12 | `.python-version`, Dockerfile (`python:3.12-slim`) |
+| AI | FastAPI | 0.165.x | `requirements.txt` (버전 고정) |
+
+## 인프라 (이 레포에서 Docker로 실행)
+
+| 항목 | 버전 | Docker 이미지 |
+| --- | --- | --- |
+| PostgreSQL | 17 | `postgis/postgis:17-3.6` |
+| PostGIS | 3.6 | (위 이미지에 포함) |
+| pgvector | PostgreSQL 17용 최신 | `docker/postgres/Dockerfile`에서 설치 |
+| Redis | 8.2 | `redis:8.2-alpine` |
+| Nginx | 1.30 | `nginx:1.30-alpine` (배포 때 사용) |
+
+## 이 버전을 고른 이유
+
+- **Node 24, Java 21**: 장기 지원(LTS) 버전이라 프로젝트 기간 동안 보안 업데이트가 나와요.
+- **Spring Boot 4.1**: 무료 지원이 2027년 7월까지예요. 4.2는 너무 최근에 나와서 자료가 적어요.
+- **Python 3.12**: AI와 지리 라이브러리 호환이 가장 안정적이에요.
+- **PostgreSQL 17**: PostGIS와 pgvector를 같이 쓰기에 가장 안정적인 조합이에요.
+- **Redis 8.2**: Redis 공식 장기 지원 버전이에요 (2030년까지).
+
+## DB 계정
+
+| 누가 | 계정 / 스키마 | 비밀번호 (개발용) |
+| --- | --- | --- |
+| 백엔드 | `jipge_back` | `.env`의 `JIPGE_BACK_DB_PASSWORD` |
+| AI | `jipge_ai` | `.env`의 `JIPGE_AI_DB_PASSWORD` |
