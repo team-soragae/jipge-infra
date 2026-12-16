@@ -91,6 +91,8 @@ docker compose down
 | AI (FastAPI) | localhost | 15432 | jipge | `jipge_ai` | `.env`의 `JIPGE_AI_DB_PASSWORD` |
 | Valkey | localhost | 16379 | - | - | 없음 |
 
+> 💡 모든 레포의 환경 변수 목록과 키 관리 규칙은 [ENV.md](ENV.md)를 봐 주세요.
+
 ## 자주 나는 문제
 
 | 증상 | 해결 |
