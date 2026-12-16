@@ -11,6 +11,7 @@ docker compose up -d --build                 # DB·Valkey 실행 (처음 또는 
 docker compose ps                            # 상태 확인
 docker compose exec db psql -U postgres -d jipge -c "\dx" -c "\dn"   # 확장·스키마 확인
 docker compose config                        # compose 파일 문법 검증
+docker compose --profile app up -d --build   # 백엔드·AI 서버까지 같이 실행 (../jipge-backend, ../jipge-ai 코드로 빌드)
 docker compose down                          # 끄기 (데이터 유지)
 ```
 
@@ -20,7 +21,7 @@ docker compose down                          # 끄기 (데이터 유지)
 
 | 파일 | 내용 | 바꾸면 |
 | --- | --- | --- |
-| `docker-compose.yml` | db(PostgreSQL 17 + PostGIS + pgvector), valkey(9.1, AOF 켬) 서비스, 포트 | 포트를 바꾸면 jipge-ai·jipge-backend의 `.env.example`·설정, jipge-docs 개발환경 문서, README를 같이 고쳐야 한다 |
+| `docker-compose.yml` | db(PostgreSQL 17 + PostGIS + pgvector, 헬스체크), valkey(9.1, AOF 켬), backend·ai(`app` 프로필일 때만 실행) 서비스, 포트 | 포트를 바꾸면 jipge-ai·jipge-backend의 `.env.example`·설정, jipge-docs 개발환경 문서, README를 같이 고쳐야 한다 |
 | `docker/postgres/Dockerfile` | PostGIS 이미지 + pgvector 설치 | 모든 팀원이 `up -d --build` 다시 실행 |
 | `docker/postgres/init/01-init.sh` | 확장 설치, 계정·스키마(`jipge_back`, `jipge_ai`) 생성 | **DB를 처음 만들 때만 실행된다.** 기존 팀원은 `down -v` 후 다시 올려야 반영되므로 PR에 반드시 적는다 |
 | `.env.example` | DB 비밀번호 변수(가상 값) | 팀원 `.env` 갱신 필요 |
