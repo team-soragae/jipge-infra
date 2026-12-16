@@ -38,4 +38,4 @@ docker compose down                          # 끄기 (데이터 유지)
 
 ## 4. 앞으로 들어올 것 (WBS 기준)
 
-Nginx 경로 분기(`/api`→Spring, `/ai`→FastAPI, SSE 버퍼링 해제), 환경 변수 목록, 공통 CI workflow(이미지 빌드 → GHCR), EC2 배포용 compose, HTTPS. 추가할 때는 jipge-docs의 개발환경 문서(`architecture/`)와 내용을 맞춘다.
+Nginx 경로 분기(`/api`→Spring, `/ai`→FastAPI, SSE 버퍼링 해제), 공통 CI workflow(이미지 빌드 → GHCR), EC2 배포용 compose, HTTPS. 추가할 때는 jipge-docs의 개발환경 문서(`architecture/`)와 내용을 맞춘다.
