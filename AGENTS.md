@@ -2,12 +2,12 @@
 
 > 먼저 공통 규칙 `../jipge-docs/agents/common.md`를 읽는다(없으면 https://github.com/team-soragae/jipge-docs 를 옆에 클론). 이 파일은 jipge-infra에만 해당하는 규칙이다. 사용법은 [README.md](README.md), 버전 기준은 [VERSIONS.md](VERSIONS.md)를 따른다.
 
-jipge-infra는 개발용 DB·Redis(Docker Compose)와, 앞으로 배포 구성(Nginx, 배포용 compose, 환경 변수 목록, 공통 CI/CD workflow)을 관리한다. 담당·머지는 혜빈.
+jipge-infra는 개발용 DB·Valkey(Docker Compose)와, 앞으로 배포 구성(Nginx, 배포용 compose, 환경 변수 목록, 공통 CI/CD workflow)을 관리한다. 담당·머지는 혜빈.
 
 ## 1. 명령어
 
 ```bash
-docker compose up -d --build                 # DB·Redis 실행 (처음 또는 Dockerfile 변경 후)
+docker compose up -d --build                 # DB·Valkey 실행 (처음 또는 Dockerfile 변경 후)
 docker compose ps                            # 상태 확인
 docker compose exec db psql -U postgres -d jipge -c "\dx" -c "\dn"   # 확장·스키마 확인
 docker compose config                        # compose 파일 문법 검증
@@ -20,7 +20,7 @@ docker compose down                          # 끄기 (데이터 유지)
 
 | 파일 | 내용 | 바꾸면 |
 | --- | --- | --- |
-| `docker-compose.yml` | db(PostgreSQL 17 + PostGIS + pgvector), redis(8.2) 서비스, 포트 | 포트를 바꾸면 jipge-ai·jipge-backend의 `.env.example`·설정, jipge-docs 개발환경 문서, README를 같이 고쳐야 한다 |
+| `docker-compose.yml` | db(PostgreSQL 17 + PostGIS + pgvector), valkey(9.1, AOF 켬) 서비스, 포트 | 포트를 바꾸면 jipge-ai·jipge-backend의 `.env.example`·설정, jipge-docs 개발환경 문서, README를 같이 고쳐야 한다 |
 | `docker/postgres/Dockerfile` | PostGIS 이미지 + pgvector 설치 | 모든 팀원이 `up -d --build` 다시 실행 |
 | `docker/postgres/init/01-init.sh` | 확장 설치, 계정·스키마(`jipge_back`, `jipge_ai`) 생성 | **DB를 처음 만들 때만 실행된다.** 기존 팀원은 `down -v` 후 다시 올려야 반영되므로 PR에 반드시 적는다 |
 | `.env.example` | DB 비밀번호 변수(가상 값) | 팀원 `.env` 갱신 필요 |
@@ -28,7 +28,7 @@ docker compose down                          # 끄기 (데이터 유지)
 
 ## 3. 규칙
 
-- 현재 로컬 포트: DB `127.0.0.1:15432`, Redis `127.0.0.1:16379`. 외부에서 접속하지 못하게 `127.0.0.1`에만 연다.
+- 현재 로컬 포트: DB `127.0.0.1:15432`, Valkey `127.0.0.1:16379`. 외부에서 접속하지 못하게 `127.0.0.1`에만 연다.
 - 계정 분리를 유지한다. 앱 계정(`jipge_back`, `jipge_ai`)에 슈퍼유저 권한이나 다른 스키마 권한을 주지 않는다.
 - `.env`는 커밋하지 않는다. `.env.example`에는 개발용 가상 값만 둔다. 배포용 비밀값은 GitHub Secrets와 서버 환경 변수로만 관리한다(NFR-021).
 - 이미지 태그는 `VERSIONS.md`에 맞춰 고정한다(`latest` 금지).

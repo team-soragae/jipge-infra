@@ -1,6 +1,6 @@
 # jipge-infra
 
-개발용 DB(PostgreSQL 17 + PostGIS + pgvector)와 Redis를 Docker로 실행해요.
+개발용 DB(PostgreSQL 17 + PostGIS + pgvector)와 Valkey를 Docker로 실행해요.
 버전은 [VERSIONS.md](VERSIONS.md)를 봐 주세요.
 
 ## 1. 처음 한 번만
@@ -31,7 +31,7 @@ docker compose up -d --build
 ```
 docker compose ps
 ```
-`db`, `redis` 두 개가 `Up`(또는 `running`)이면 OK예요.
+`db`, `valkey` 두 개가 `Up`(또는 `running`)이면 OK예요.
 
 ```
 docker compose exec db psql -U postgres -d jipge -c "\dx" -c "\dn"
@@ -55,7 +55,7 @@ docker compose down -v
 
 ## 매일 사용법
 
-백엔드, AI처럼 **DB를 쓰는 작업을 할 때는 Docker를 켜 둬야 해요.** DB와 Redis가 Docker 안에서 돌아가기 때문이에요.
+백엔드, AI처럼 **DB를 쓰는 작업을 할 때는 Docker를 켜 둬야 해요.** DB와 Valkey가 Docker 안에서 돌아가기 때문이에요.
 
 **작업 시작할 때**
 1. Docker Desktop 실행 (왼쪽 아래 **Engine running** 확인)
@@ -66,8 +66,8 @@ docker compose down -v
    처음이 아니면 몇 초면 켜져요.
 
 **작업하는 동안**
-- 코드는 평소처럼 IntelliJ나 VS Code에서 실행해요. Docker 안에는 DB와 Redis만 있어요.
-- 코드는 `localhost:15432`(DB), `localhost:16379`(Redis)로 접속해요.
+- 코드는 평소처럼 IntelliJ나 VS Code에서 실행해요. Docker 안에는 DB와 Valkey만 있어요.
+- 코드는 `localhost:15432`(DB), `localhost:16379`(Valkey)로 접속해요.
 - 터미널을 닫아도 DB는 계속 켜져 있어요.
 
 **작업 끝날 때 (선택)**
@@ -89,7 +89,7 @@ docker compose down
 | --- | --- | --- | --- | --- | --- |
 | 백엔드 (Spring) | localhost | 15432 | jipge | `jipge_back` | `.env`의 `JIPGE_BACK_DB_PASSWORD` |
 | AI (FastAPI) | localhost | 15432 | jipge | `jipge_ai` | `.env`의 `JIPGE_AI_DB_PASSWORD` |
-| Redis | localhost | 16379 | - | - | 없음 |
+| Valkey | localhost | 16379 | - | - | 없음 |
 
 ## 자주 나는 문제
 
