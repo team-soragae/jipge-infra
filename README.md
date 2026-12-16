@@ -83,6 +83,45 @@ docker compose down
 
 > 💡 DB는 **각자 컴퓨터에 따로** 있어요. 내가 넣은 데이터는 다른 사람 DB에 안 보여요. 대신 버전, 계정, 스키마 같은 **구조는 모두 같아요.**
 
+## 앱까지 같이 켜기 (선택)
+
+평소에는 DB와 Valkey만 켜고, 백엔드와 AI 서버는 IntelliJ나 `uv run`으로 실행해요.
+화면 작업이나 전체 흐름 확인처럼 **백엔드와 AI 서버까지 Docker로 한 번에 켜고 싶을 때만** 아래처럼 해요.
+
+1. 레포 5개가 같은 폴더에 나란히 있어야 해요. (`jipge-backend`, `jipge-ai` 폴더의 코드로 이미지를 만들어요)
+2. IntelliJ로 켠 Spring, `uv run`으로 켠 AI 서버는 **먼저 꺼요.** 같은 포트(8080, 8000)를 쓰기 때문이에요.
+3. 켜기
+   ```
+   docker compose --profile app up -d --build
+   ```
+4. 확인
+   ```
+   curl http://localhost:8080/actuator/health
+   curl http://localhost:8000/health
+   ```
+   `"status":"UP"`, `"status":"ok"`가 나오면 OK예요.
+5. 확인이 끝나면 앱만 끄기 (DB와 Valkey는 그대로)
+   ```
+   docker compose --profile app stop backend ai
+   ```
+
+> 💡 백엔드나 AI 코드를 받아 온(`git pull`) 뒤에는 `--build`를 붙여야 새 코드로 이미지가 다시 만들어져요.
+
+## DB 구성
+
+DB는 `jipge` **하나**를 백엔드와 AI 서버가 같이 써요. 대신 안을 **스키마 2개**로 나눠서 서로 섞이지 않게 해요.
+
+| 스키마 | 쓰는 곳 | 계정 | 테이블 만드는 방법 |
+| --- | --- | --- | --- |
+| `jipge_back` | 백엔드 (Spring) | `jipge_back` | Flyway (jipge-backend `src/main/resources/db/migration/`) |
+| `jipge_ai` | AI 서버 (FastAPI)·데이터 배치 | `jipge_ai` | Alembic (jipge-ai `migrations/`) |
+
+- 각 계정은 **자기 스키마만** 쓸 수 있어요. 다른 스키마의 테이블은 읽거나 쓰지 않아요.
+  AI 서버가 회원·대화 데이터가 필요하면 백엔드 내부 API(`/internal/v1`)로 받아요.
+- **이 레포가 관리하는 것:** DB 버전, 확장(PostGIS·pgvector), 계정, 스키마 (`docker/postgres/init/01-init.sh`)
+- **각 레포가 관리하는 것:** 자기 스키마 안의 테이블 (Flyway, Alembic)
+- 앱 계정은 확장을 설치할 수 없어요. 새 확장이 필요하면 혜빈에게 말해 주세요.
+
 ## 접속 정보
 
 | 누가 | 호스트 | 포트 | DB | 계정 | 비밀번호 |
