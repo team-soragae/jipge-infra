@@ -27,6 +27,7 @@
 | `POSTGRES_PASSWORD` | DB 관리자(`postgres`) 비밀번호 | ✅ | 사용 중 |
 | `JIPGE_BACK_DB_PASSWORD` | 백엔드 DB 계정(`jipge_back`) 비밀번호 | ✅ | 사용 중 |
 | `JIPGE_AI_DB_PASSWORD` | AI DB 계정(`jipge_ai`) 비밀번호 | ✅ | 사용 중 |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | compose로 켠 백엔드에 넘기는 구글 OAuth 값 (백엔드 `.env`와 같은 이름) | ✅ | 사용 중 |
 | 이미지 태그 | 운영에서 실행할 이미지 버전 | | 예정 (혜빈) |
 
 ### jipge-backend (`.env`)
@@ -37,9 +38,10 @@
 | `DB_USERNAME` | DB 계정 (`jipge_back`) | | 사용 중 |
 | `DB_PASSWORD` | infra `.env`의 `JIPGE_BACK_DB_PASSWORD`와 같은 값 | ✅ | 사용 중 |
 | `CORS_ALLOWED_ORIGINS` | 요청을 허용할 프론트 주소 | | 사용 중 |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | 구글 OAuth 클라이언트 (로그인) | ✅ | 사용 중 |
+| `FRONTEND_BASE_URL` | 로그인 후 돌아갈 프론트 주소 (운영은 빈 값) | | 사용 중 |
 | `SPRING_PROFILES_ACTIVE` | 운영에서 `prod` | | 운영에서만 |
 | Valkey 접속 정보 | 캐시·세션 | | 예정 (현식) |
-| 구글 OAuth 클라이언트 ID·시크릿 | 로그인 | ✅ | 예정 (현식) |
 | JWT 서명 키 | 로그인 토큰 서명 | ✅ | 예정 (현식) |
 | 암호화 키 | 소득·자산 암호화 | ✅ | 예정 (현식) |
 | 서비스 토큰 | 백엔드 ↔ AI 서버 내부 호출 | ✅ | 예정 (현식·소민) |
