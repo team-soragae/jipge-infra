@@ -22,7 +22,7 @@
 | PostGIS | 3.6 | (위 이미지에 포함) |
 | pgvector | PostgreSQL 17용 최신 | `docker/postgres/Dockerfile`에서 설치 |
 | Valkey | 9.1 | `valkey/valkey:9.1-alpine` |
-| Nginx | 1.30 | `nginx:1.30-alpine` (배포 때 사용) |
+| Nginx | 1.30 | `nginx:1.30-alpine` (입구 Nginx, 프론트 이미지) |
 
 ## 이 버전을 고른 이유
 
