@@ -21,15 +21,16 @@ docker compose down                          # 끄기 (데이터 유지)
 
 | 파일 | 내용 | 바꾸면 |
 | --- | --- | --- |
-| `docker-compose.yml` | db(PostgreSQL 17 + PostGIS + pgvector, 헬스체크), valkey(9.1, AOF 켬), backend·ai(`app` 프로필일 때만 실행) 서비스, 포트 | 포트를 바꾸면 jipge-ai·jipge-backend의 `.env.example`·설정, jipge-docs 개발환경 문서, README를 같이 고쳐야 한다 |
+| `docker-compose.yml` | db(PostgreSQL 17 + PostGIS + pgvector, 헬스체크), valkey(9.1, AOF 켬), backend·ai·frontend·nginx(`app` 프로필일 때만 실행) 서비스, 포트 | 포트를 바꾸면 jipge-ai·jipge-backend의 `.env.example`·설정, jipge-docs 개발환경 문서, README를 같이 고쳐야 한다 |
 | `docker/postgres/Dockerfile` | PostGIS 이미지 + pgvector 설치 | 모든 팀원이 `up -d --build` 다시 실행 |
 | `docker/postgres/init/01-init.sh` | 확장 설치, 계정·스키마(`jipge_back`, `jipge_ai`) 생성 | **DB를 처음 만들 때만 실행된다.** 기존 팀원은 `down -v` 후 다시 올려야 반영되므로 PR에 반드시 적는다 |
-| `.env.example` | DB 비밀번호 변수(가상 값) | 팀원 `.env` 갱신 필요 |
+| `docker/nginx/default.conf` | 입구 Nginx 경로 분기(`/api`→backend, `/ai`→ai, `/internal` 차단, `/`→frontend), SSE 버퍼링 해제 | 경로를 바꾸면 jipge-docs API 명세·개발환경 문서와 프론트 호출 경로를 같이 확인 |
+| `.env.example` | DB 비밀번호, compose 백엔드용 구글 OAuth 변수(가상 값) | 팀원 `.env` 갱신 필요, ENV.md도 같이 고친다 |
 | `VERSIONS.md` | 팀 전체 버전 기준표 | 각 레포 버전 설정과 jipge-docs 문서를 같이 확인 |
 
 ## 3. 규칙
 
-- 현재 로컬 포트: DB `127.0.0.1:15432`, Valkey `127.0.0.1:16379`. 외부에서 접속하지 못하게 `127.0.0.1`에만 연다.
+- 현재 로컬 포트: DB `127.0.0.1:15432`, Valkey `127.0.0.1:16379`, (`app` 프로필) Nginx `127.0.0.1:80`, backend `8080`, ai `8000`. 외부에서 접속하지 못하게 `127.0.0.1`에만 연다.
 - 계정 분리를 유지한다. 앱 계정(`jipge_back`, `jipge_ai`)에 슈퍼유저 권한이나 다른 스키마 권한을 주지 않는다.
 - `.env`는 커밋하지 않는다. `.env.example`에는 개발용 가상 값만 둔다. 배포용 비밀값은 GitHub Secrets와 서버 환경 변수로만 관리한다(NFR-021).
 - 이미지 태그는 `VERSIONS.md`에 맞춰 고정한다(`latest` 금지).
@@ -39,4 +40,4 @@ docker compose down                          # 끄기 (데이터 유지)
 
 ## 4. 앞으로 들어올 것 (WBS 기준)
 
-Nginx 경로 분기(`/api`→Spring, `/ai`→FastAPI, SSE 버퍼링 해제), 공통 CI workflow(이미지 빌드 → GHCR), EC2 배포용 compose, HTTPS. 추가할 때는 jipge-docs의 개발환경 문서(`architecture/`)와 내용을 맞춘다.
+공통 CI workflow(이미지 빌드 → GHCR), EC2 배포용 compose, HTTPS. 추가할 때는 jipge-docs의 개발환경 문서(`architecture/`)와 내용을 맞춘다.

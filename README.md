@@ -86,26 +86,42 @@ docker compose down
 ## 앱까지 같이 켜기 (선택)
 
 평소에는 DB와 Valkey만 켜고, 백엔드와 AI 서버는 IntelliJ나 `uv run`으로 실행해요.
-화면 작업이나 전체 흐름 확인처럼 **백엔드와 AI 서버까지 Docker로 한 번에 켜고 싶을 때만** 아래처럼 해요.
+전체 흐름 확인처럼 **백엔드·AI 서버·화면·Nginx까지 Docker로 한 번에 켜고 싶을 때만** 아래처럼 해요.
 
-1. 레포 5개가 같은 폴더에 나란히 있어야 해요. (`jipge-backend`, `jipge-ai` 폴더의 코드로 이미지를 만들어요)
+1. 레포 5개가 같은 폴더에 나란히 있어야 해요. (`jipge-backend`, `jipge-ai`, `jipge-frontend` 폴더의 코드로 이미지를 만들어요)
 2. IntelliJ로 켠 Spring, `uv run`으로 켠 AI 서버는 **먼저 꺼요.** 같은 포트(8080, 8000)를 쓰기 때문이에요.
-3. 켜기
+3. `.env`에 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`이 있는지 확인해요. 없으면 `.env.example`에서 복사해요. (가상 값이어도 서버는 켜져요)
+4. 켜기
    ```
    docker compose --profile app up -d --build
    ```
-4. 확인
+5. 확인
    ```
    curl http://localhost:8080/actuator/health
    curl http://localhost:8000/health
    ```
    `"status":"UP"`, `"status":"ok"`가 나오면 OK예요.
-5. 확인이 끝나면 앱만 끄기 (DB와 Valkey는 그대로)
+   브라우저에서 http://localhost 를 열면 Nginx를 거쳐 화면이 보여요.
+6. 확인이 끝나면 앱만 끄기 (DB와 Valkey는 그대로)
    ```
-   docker compose --profile app stop backend ai
+   docker compose --profile app stop nginx frontend backend ai
    ```
 
-> 💡 백엔드나 AI 코드를 받아 온(`git pull`) 뒤에는 `--build`를 붙여야 새 코드로 이미지가 다시 만들어져요.
+> 💡 다른 레포 코드를 받아 온(`git pull`) 뒤에는 `--build`를 붙여야 새 코드로 이미지가 다시 만들어져요.
+
+## Nginx 경로 분기
+
+배포 환경처럼 **주소 하나**(http://localhost)로 모든 요청을 받고, 경로를 보고 나눠 보내요(D-08). 설정은 `docker/nginx/default.conf`예요.
+
+| 경로 | 가는 곳 | 비고 |
+| --- | --- | --- |
+| `/api/` | 백엔드 (Spring) | |
+| `/ai/` | AI 서버 (FastAPI) | SSE 버퍼링 끔, 업로드 11MB까지 통과 |
+| `/internal/` | 막음 (404) | 백엔드 내부 API는 서버끼리만 불러요 |
+| `/` | 화면 (React) | |
+
+- 경로는 바꾸지 않고 그대로 넘겨요. 예를 들어 `/ai/v1/turns/1/events`는 AI 서버에도 `/ai/v1/turns/1/events`로 가요.
+- HTTPS는 배포 단계에서 추가해요.
 
 ## DB 구성
 
@@ -138,4 +154,5 @@ DB는 `jipge` **하나**를 백엔드와 AI 서버가 같이 써요. 대신 안�
 | --- | --- |
 | `docker: command not found` 또는 연결 오류 | Docker Desktop이 켜져 있는지 확인 |
 | `port is already allocated` (15432) | 내 컴퓨터에 PostgreSQL이 따로 설치돼 켜져 있어요. 그 서비스를 끄고 다시 실행 |
+| `port is already allocated` (80) | 내 컴퓨터에서 다른 웹 서버(IIS 등)가 80번을 쓰고 있어요. 그 프로그램을 끄고 다시 실행 |
 | 계정이나 스키마가 없어요 | `docker compose down -v` 후 다시 `up` |
