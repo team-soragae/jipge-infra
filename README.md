@@ -148,6 +148,51 @@ DB는 `jipge` **하나**를 백엔드와 AI 서버가 같이 써요. 대신 안�
 
 > 💡 모든 레포의 환경 변수 목록과 키 관리 규칙은 [ENV.md](ENV.md)를 봐 주세요.
 
+## 공통 CI (이미지 빌드 → GHCR)
+
+모든 레포가 **같은 방법으로** Docker 이미지를 만들도록, 이 레포에 공통 workflow(`.github/workflows/docker-image.yml`)를 두었어요(NFR-023, D-41).
+
+- **PR이 올라오면** 이미지를 빌드만 해서 Dockerfile이 깨지지 않았는지 확인해요.
+- **`main`에 병합되면** 이미지를 `ghcr.io/team-soragae/<이미지 이름>`에 올려요.
+- 태그는 두 개를 붙여요.
+  - `sha-<커밋 7자리>`: 바뀌지 않는 태그예요. 배포 서버는 이 태그로 받아서 어떤 버전이 도는지 정확히 알 수 있게 해요.
+  - `latest`: 가장 최근 `main` 이미지예요. 로컬에서 최신 이미지를 받아 볼 때만 써요. compose에는 적지 않아요.
+- GHCR 로그인은 GitHub가 자동으로 주는 `GITHUB_TOKEN`을 써요. 따로 만들 비밀값이 없어요.
+
+### 내 레포에 붙이는 법
+
+레포에 `.github/workflows/ci.yml`을 만들고 아래처럼 써요. `image-name`만 내 레포에 맞게 바꿔요.
+
+```yaml
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  image:
+    permissions:
+      contents: read
+      packages: write
+    uses: team-soragae/jipge-infra/.github/workflows/docker-image.yml@main
+    with:
+      image-name: jipge-ai # jipge-backend, jipge-frontend
+      push: ${{ github.event_name == 'push' }}
+```
+
+| 입력 | 필수 | 기본값 | 뜻 |
+| --- | --- | --- | --- |
+| `image-name` | ✅ | - | GHCR 이미지 이름 |
+| `context` | | `.` | Dockerfile이 있는 폴더 |
+| `push` | | `false` | `true`면 GHCR에 올려요. 위처럼 `main`에 push될 때만 `true`가 되게 해요 |
+
+- `permissions`의 `packages: write`를 빼면 GHCR에 올리지 못해요. 불러 쓰는 쪽이 권한을 줘야 해요.
+- 린트·테스트는 각 레포 주인이 같은 파일에 job을 추가해요(D-41). 테스트가 통과해야 이미지를 만들게 하려면 `image` job에 `needs: <검사 job 이름>`을 붙여요.
+- 공통 workflow는 이 레포 `main`에서 불러와요. 바꾸면 모든 레포 CI에 바로 적용되니까, 고칠 때는 혜빈에게 먼저 말해 주세요.
+- 이 레포의 `docker/postgres` 이미지도 같은 방법으로 빌드해요(`.github/workflows/postgres-image.yml`, 이미지 이름 `jipge-postgres`).
+
 ## 자주 나는 문제
 
 | 증상 | 해결 |
