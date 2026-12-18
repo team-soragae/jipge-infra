@@ -40,8 +40,9 @@
 | `CORS_ALLOWED_ORIGINS` | 요청을 허용할 프론트 주소 | | 사용 중 |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | 구글 OAuth 클라이언트 (로그인) | ✅ | 사용 중 |
 | `FRONTEND_BASE_URL` | 로그인 후 돌아갈 프론트 주소 (운영은 빈 값) | | 사용 중 |
-| `SPRING_PROFILES_ACTIVE` | 운영에서 `prod` | | 운영에서만 |
-| Valkey 접속 정보 | 캐시·세션 | | 예정 (현식) |
+| `SPRING_PROFILES_ACTIVE` | 운영에서 `prod`. infra compose로 켤 때는 `local` (compose에 넣어 둠) | | 운영·compose |
+| `VALKEY_HOST`, `VALKEY_PORT` | Valkey 주소 (기본 `localhost:16379`, compose 안에서는 `valkey:6379`) | | 사용 중 |
+| `VALKEY_PASSWORD` | Valkey 비밀번호 (로컬은 빈 값) | ✅ | 사용 중 |
 | JWT 서명 키 | 로그인 토큰 서명 | ✅ | 예정 (현식) |
 | 암호화 키 | 소득·자산 암호화 | ✅ | 예정 (현식) |
 | 서비스 토큰 | 백엔드 ↔ AI 서버 내부 호출 | ✅ | 예정 (현식·소민) |
@@ -58,7 +59,10 @@
 | `POLICY_` 키 | 공고·정책 데이터 | ✅ | 예정 (용현) |
 | `CONTRACT_` 키 | OCR 등 계약 분석 | ✅ | 예정 (화영) |
 | LLM·임베딩 키 | Agent 답변 | ✅ | 예정 (소민) |
-| Valkey 접속 정보, 백엔드 주소, 서비스 토큰 | 내부 연결 | 토큰만 ✅ | 예정 (소민) |
+| `VALKEY_HOST`, `VALKEY_PORT` | Valkey 주소 (compose 안에서는 `valkey:6379`) | | 예정 (소민, compose에는 먼저 넣어 둠) |
+| `VALKEY_PASSWORD` | Valkey 비밀번호 (로컬은 빈 값) | ✅ | 예정 (소민, compose에는 먼저 넣어 둠) |
+| `SPRING_INTERNAL_BASE_URL` | 백엔드 내부 API 주소 (compose 안에서는 `http://backend:8080`) | | 예정 (소민, compose에는 먼저 넣어 둠) |
+| 서비스 토큰 | 백엔드 ↔ AI 서버 내부 호출 | ✅ | 예정 (소민) |
 
 ### jipge-frontend (`.env.local`)
 
