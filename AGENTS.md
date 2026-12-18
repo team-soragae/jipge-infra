@@ -27,6 +27,7 @@ docker compose down                          # 끄기 (데이터 유지)
 | `docker/nginx/default.conf` | 입구 Nginx 경로 분기(`/api`→backend, `/ai`→ai, `/internal` 차단, `/`→frontend), SSE 버퍼링 해제 | 경로를 바꾸면 jipge-docs API 명세·개발환경 문서와 프론트 호출 경로를 같이 확인 |
 | `.env.example` | DB 비밀번호, compose 백엔드용 구글 OAuth 변수(가상 값) | 팀원 `.env` 갱신 필요, ENV.md도 같이 고친다 |
 | `VERSIONS.md` | 팀 전체 버전 기준표 | 각 레포 버전 설정과 jipge-docs 문서를 같이 확인 |
+| `.github/workflows/docker-image.yml` | 공통 이미지 빌드 workflow(PR은 빌드만, `main` push는 GHCR에 `sha-*`·`latest` 태그로 올림). 다른 레포가 `@main`으로 불러 씀 | 모든 레포 CI에 바로 적용된다. 입력값을 바꾸면 README의 "내 레포에 붙이는 법"과 각 레포 `ci.yml`을 같이 확인 |
 
 ## 3. 규칙
 
@@ -40,4 +41,4 @@ docker compose down                          # 끄기 (데이터 유지)
 
 ## 4. 앞으로 들어올 것 (WBS 기준)
 
-공통 CI workflow(이미지 빌드 → GHCR), EC2 배포용 compose, HTTPS. 추가할 때는 jipge-docs의 개발환경 문서(`architecture/`)와 내용을 맞춘다.
+EC2 배포용 compose, HTTPS, CD 자동 배포. 추가할 때는 jipge-docs의 개발환경 문서(`architecture/`)와 내용을 맞춘다.
