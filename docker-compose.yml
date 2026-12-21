@@ -71,7 +71,7 @@ services:
       VALKEY_HOST: valkey
       VALKEY_PORT: 6379
       VALKEY_PASSWORD: ""
-      SPRING_INTERNAL_BASE_URL: http://backend:8080
+      SPRING_BASE_URL: http://backend:8080
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
