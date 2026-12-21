@@ -89,20 +89,34 @@ docker compose down
 전체 흐름 확인처럼 **백엔드·AI 서버·화면·Nginx까지 Docker로 한 번에 켜고 싶을 때만** 아래처럼 해요.
 
 1. 레포 5개가 같은 폴더에 나란히 있어야 해요. (`jipge-backend`, `jipge-ai`, `jipge-frontend` 폴더의 코드로 이미지를 만들어요)
+   세 폴더에서 각각 `git pull`로 최신 코드를 받아요. 지금 체크아웃된 브랜치의 코드 그대로 이미지가 만들어지기 때문이에요.
 2. IntelliJ로 켠 Spring, `uv run`으로 켠 AI 서버는 **먼저 꺼요.** 같은 포트(8080, 8000)를 쓰기 때문이에요.
 3. `.env`에 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`이 있는지 확인해요. 없으면 `.env.example`에서 복사해요. (가상 값이어도 서버는 켜져요)
 4. 켜기
    ```
    docker compose --profile app up -d --build
    ```
-5. 확인
+5. 서버마다 켜졌는지 확인
    ```
    curl http://localhost:8080/actuator/health
    curl http://localhost:8000/health
    ```
    `"status":"UP"`, `"status":"ok"`가 나오면 OK예요.
-   브라우저에서 http://localhost 를 열면 Nginx를 거쳐 화면이 보여요.
-6. 확인이 끝나면 앱만 끄기 (DB와 Valkey는 그대로)
+   두 주소는 서버에 바로 붙는 주소라서 Nginx를 거치지 않아요.
+6. Nginx를 거쳐 한 바퀴 도는지 확인 (Git Bash)
+   ```
+   curl -s -o /dev/null -w "frontend %{http_code}\n" http://localhost/
+   curl -s -o /dev/null -w "backend %{http_code}\n" http://localhost/api/v1/me
+   EVENTS=$(curl -s -X POST http://localhost/ai/v1/conversations/test-1/turns \
+     -H "Content-Type: application/json" \
+     -d '{"clientMessageId":"m1","input":{"type":"message","text":"강남 근처 원룸 추천해줘"}}' \
+     | sed -E 's/.*"eventsUrl":"([^"]+)".*/\1/')
+   curl -N "http://localhost$EVENTS"
+   ```
+   - `frontend 200`: `/`가 화면으로 가요.
+   - `backend 401`: `/api/`가 백엔드로 가요. 로그인을 안 해서 401이 맞아요. 502나 404가 나오면 경로 문제예요.
+   - 마지막 명령은 턴을 접수하고 SSE 이벤트를 받아요. `status` → `card` → `token` 여러 개 → `done` 순서로 하나씩 찍히고 `done`에서 끝나면 OK예요. 이벤트가 한꺼번에 몰려서 나오면 Nginx 버퍼링 설정을 확인해요.
+7. 확인이 끝나면 앱만 끄기 (DB와 Valkey는 그대로)
    ```
    docker compose --profile app stop nginx frontend backend ai
    ```
