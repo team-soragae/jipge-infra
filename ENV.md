@@ -61,7 +61,7 @@
 | LLM·임베딩 키 | Agent 답변 | ✅ | 예정 (소민) |
 | `VALKEY_HOST`, `VALKEY_PORT` | Valkey 주소 (compose 안에서는 `valkey:6379`) | | 예정 (소민, compose에는 먼저 넣어 둠) |
 | `VALKEY_PASSWORD` | Valkey 비밀번호 (로컬은 빈 값) | ✅ | 예정 (소민, compose에는 먼저 넣어 둠) |
-| `SPRING_INTERNAL_BASE_URL` | 백엔드 내부 API 주소 (compose 안에서는 `http://backend:8080`) | | 예정 (소민, compose에는 먼저 넣어 둠) |
+| `SPRING_BASE_URL` | 백엔드 내부 API 주소 (compose 안에서는 `http://backend:8080`) | | 사용 중 |
 | 서비스 토큰 | 백엔드 ↔ AI 서버 내부 호출 | ✅ | 예정 (소민) |
 
 ### jipge-frontend (`.env.local`)
