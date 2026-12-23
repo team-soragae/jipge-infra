@@ -28,6 +28,12 @@
 | `JIPGE_BACK_DB_PASSWORD` | 백엔드 DB 계정(`jipge_back`) 비밀번호 | ✅ | 사용 중 |
 | `JIPGE_AI_DB_PASSWORD` | AI DB 계정(`jipge_ai`) 비밀번호 | ✅ | 사용 중 |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | compose로 켠 백엔드에 넘기는 구글 OAuth 값 (백엔드 `.env`와 같은 이름) | ✅ | 사용 중 |
+| `VALKEY_PASSWORD` | 서버 Valkey 비밀번호. backend·ai에 같은 값을 넘긴다 (서버만, 로컬은 없음) | ✅ | 서버 |
+| `JWT_PRIVATE_KEY` | backend로 넘기는 JWT 서명 키 (서버만) | ✅ | 서버 |
+| `HOUSING_DATA_GO_KR_API_KEY`, `HOUSING_ECOS_API_KEY` | ai로 넘기는 추천 데이터 키 (서버만) | ✅ | 서버 |
+| `CONTRACT_ADDR_API_KEY`, `CONTRACT_DATA_GO_KR_API_KEY` | ai로 넘기는 계약 분석 키 (서버만) | ✅ | 서버 |
+| `CONTRACT_DOCUMENT_KEY` | ai로 넘기는 계약 서류 암호화 키 (서버만). 운영 키는 배포 담당이 만들고 원본은 비밀번호 관리자에 둔다 | ✅ | 서버 |
+| `VITE_KAKAO_MAP_KEY` | frontend 이미지를 빌드할 때 넘기는 카카오맵 키 (서버만, 브라우저에 공개됨) | ⚠️ | 서버 |
 | 이미지 태그 | 운영에서 실행할 이미지 버전 | | 예정 (혜빈) |
 
 ### jipge-backend (`.env`)
@@ -40,10 +46,10 @@
 | `CORS_ALLOWED_ORIGINS` | 요청을 허용할 프론트 주소 | | 사용 중 |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | 구글 OAuth 클라이언트 (로그인) | ✅ | 사용 중 |
 | `FRONTEND_BASE_URL` | 로그인 후 돌아갈 프론트 주소 (운영은 빈 값) | | 사용 중 |
-| `SPRING_PROFILES_ACTIVE` | 운영에서 `prod`. infra compose로 켤 때는 `local` (compose에 넣어 둠) | | 운영·compose |
+| `SPRING_PROFILES_ACTIVE` | 서버는 `prod` (`docker-compose.prod.yml`). 로컬 infra compose는 `local` | | 운영·compose |
 | `VALKEY_HOST`, `VALKEY_PORT` | Valkey 주소 (기본 `localhost:16379`, compose 안에서는 `valkey:6379`) | | 사용 중 |
 | `VALKEY_PASSWORD` | Valkey 비밀번호 (로컬은 빈 값) | ✅ | 사용 중 |
-| JWT 서명 키 | 로그인 토큰 서명 | ✅ | 예정 (현식) |
+| `JWT_PRIVATE_KEY` | 로그인 토큰 서명 키 (운영 필수, 로컬은 비우면 임시 키) | ✅ | 사용 중 |
 | 암호화 키 | 소득·자산 암호화 | ✅ | 예정 (현식) |
 | 서비스 토큰 | 백엔드 ↔ AI 서버 내부 호출 | ✅ | 예정 (현식·소민) |
 
@@ -54,13 +60,14 @@
 | `APP_NAME`, `APP_ENV`, `DEBUG`, `LOG_LEVEL` | 앱 설정 (`APP_ENV`는 운영에서 `prod`) | | 사용 중 |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_ECHO` | DB 주소·계정 (`jipge_ai`) | | 사용 중 |
 | `DB_PASSWORD` | infra `.env`의 `JIPGE_AI_DB_PASSWORD`와 같은 값 | ✅ | 사용 중 |
-| `HOUSING_DATA_GO_KR_API_KEY` | 공공데이터포털 키 (국토부 실거래가) | ✅ | 예정 (혜빈, ai#35) |
-| 그 밖의 `HOUSING_` 키 | 한국은행·카카오 등 추천 데이터 | ✅ | 예정 (혜빈) |
+| `HOUSING_DATA_GO_KR_API_KEY` | 공공데이터포털 키 (국토부 실거래가, 서울시 버스 노선) | ✅ | 사용 중 |
+| `HOUSING_ECOS_API_KEY` | 한국은행 ECOS 키 (기준 금리) | ✅ | 사용 중 |
 | `POLICY_` 키 | 공고·정책 데이터 | ✅ | 예정 (용현) |
-| `CONTRACT_` 키 | OCR 등 계약 분석 | ✅ | 예정 (화영) |
+| `CONTRACT_ADDR_API_KEY`, `CONTRACT_DATA_GO_KR_API_KEY` | 계약 분석 외부 API | ✅ | 사용 중 |
+| `CONTRACT_DOCUMENT_KEY` | 계약 서류 암호화 키 (운영 키는 배포 담당이 만들고 서버 `.env`에만 둔다) | ✅ | 예정 (화영) |
 | LLM·임베딩 키 | Agent 답변 | ✅ | 예정 (소민) |
 | `VALKEY_HOST`, `VALKEY_PORT` | Valkey 주소 (compose 안에서는 `valkey:6379`) | | 예정 (소민, compose에는 먼저 넣어 둠) |
-| `VALKEY_PASSWORD` | Valkey 비밀번호 (로컬은 빈 값) | ✅ | 예정 (소민, compose에는 먼저 넣어 둠) |
+| `VALKEY_PASSWORD` | Valkey 비밀번호 (로컬은 빈 값, 서버는 infra `.env` 값을 compose가 넘김) | ✅ | 예정 (소민, compose에는 먼저 넣어 둠) |
 | `SPRING_BASE_URL` | 백엔드 내부 API 주소 (compose 안에서는 `http://backend:8080`) | | 사용 중 |
 | 서비스 토큰 | 백엔드 ↔ AI 서버 내부 호출 | ✅ | 예정 (소민) |
 

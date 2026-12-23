@@ -1,0 +1,55 @@
+# 서버(EC2)에서만 쓰는 설정. docker-compose.yml 위에 덮어쓴다(infra #7).
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile app up -d --build
+# 로컬 개발에는 쓰지 않는다. 비밀값은 서버의 jipge-infra/.env 한 곳에만 둔다(ENV.md).
+#
+# 로컬과 다른 점
+# - backend: prod 프로필. local 프로필의 테스트 로그인·임시 JWT 키·HTTP 쿠키를 서버에서 쓰지 않는다
+# - valkey: 비밀번호를 건다. backend·ai가 같은 VALKEY_PASSWORD를 쓴다
+# - ai: APP_ENV=prod, 외부 API 키와 계약 서류 암호화 키를 넘긴다
+# - nginx: 80을 모든 주소에 연다. 443(HTTPS)은 infra #8에서 추가한다
+# - 서버가 다시 켜지면 컨테이너도 다시 켜진다(restart)
+# DB(15432)·Valkey(16379)·backend(8080)·ai(8000)는 로컬과 같이 서버 안(127.0.0.1)에서만 열린다.
+
+services:
+  db:
+    restart: unless-stopped
+
+  valkey:
+    command:
+      - valkey-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${VALKEY_PASSWORD:?서버 .env에 VALKEY_PASSWORD를 넣으세요}
+    restart: unless-stopped
+
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?서버 .env에 JWT_PRIVATE_KEY를 넣으세요}
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD}
+    restart: unless-stopped
+
+  ai:
+    environment:
+      APP_ENV: prod
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD}
+      HOUSING_DATA_GO_KR_API_KEY: ${HOUSING_DATA_GO_KR_API_KEY:-}
+      HOUSING_ECOS_API_KEY: ${HOUSING_ECOS_API_KEY:-}
+      CONTRACT_ADDR_API_KEY: ${CONTRACT_ADDR_API_KEY:-}
+      CONTRACT_DATA_GO_KR_API_KEY: ${CONTRACT_DATA_GO_KR_API_KEY:-}
+      CONTRACT_DOCUMENT_KEY: ${CONTRACT_DOCUMENT_KEY:-}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../jipge-frontend
+      args:
+        # 브라우저에 공개되는 값이다. 카카오 콘솔에서 우리 도메인만 허용한다(ENV.md)
+        VITE_KAKAO_MAP_KEY: ${VITE_KAKAO_MAP_KEY:-}
+    restart: unless-stopped
+
+  nginx:
+    ports: !override
+      - "80:80"
+    restart: unless-stopped
