@@ -147,6 +147,7 @@ DC="docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile ap
 2. `jipge-infra/.env`를 만들어요. `.env.example`을 복사하고 `chmod 600`으로 나만 읽게 해요.
    - DB 비밀번호 3개, `VALKEY_PASSWORD`: `openssl rand -hex 24`로 새로 만들어요(개발용 값을 쓰지 않아요).
    - `JWT_PRIVATE_KEY`: jipge-backend `.env.example`에 적힌 명령으로 만들어요.
+   - `CONTRACT_DOCUMENT_KEY`: `openssl rand -base64 32`로 만들어요(계약 서류 암호화 키, 없으면 켜지지 않아요).
    - API 키: `nano .env`로 직접 붙여 넣어요(명령 기록에 남지 않게).
    - 만든 값은 배포 담당 비밀번호 관리자에도 저장해요. **DB 비밀번호는 DB를 처음 켤 때 정해져서 나중에 바꾸기 어려워요.**
 3. 설정 확인. 아무것도 나오지 않으면 OK예요. 빠진 비밀값이 있으면 이름을 알려 주고 멈춰요.

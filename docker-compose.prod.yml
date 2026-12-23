@@ -6,6 +6,7 @@
 # - backend: prod 프로필. local 프로필의 테스트 로그인·임시 JWT 키·HTTP 쿠키를 서버에서 쓰지 않는다
 # - valkey: 비밀번호를 건다. backend·ai가 같은 VALKEY_PASSWORD를 쓴다
 # - ai: APP_ENV=prod, 외부 API 키와 계약 서류 암호화 키를 넘긴다(공공데이터포털 키는 하나를 두 이름으로)
+#   backend 운영 세션 쿠키 이름(__Host-session)을 읽는다
 # - nginx: 80을 모든 주소에 연다. 443(HTTPS)은 infra #8에서 추가한다
 # - 서버가 다시 켜지면 컨테이너도 다시 켜진다(restart)
 # - 앱 이미지 이름표를 :server로 붙여 로컬(:local)과 구분한다
@@ -42,7 +43,10 @@ services:
       CONTRACT_DATA_GO_KR_API_KEY: ${DATA_GO_KR_API_KEY:-}
       HOUSING_ECOS_API_KEY: ${HOUSING_ECOS_API_KEY:-}
       CONTRACT_ADDR_API_KEY: ${CONTRACT_ADDR_API_KEY:-}
-      CONTRACT_DOCUMENT_KEY: ${CONTRACT_DOCUMENT_KEY:-}
+      # 운영은 키가 없으면 켜지 않는다(위험분석 설계서 11.1)
+      CONTRACT_DOCUMENT_KEY: "${CONTRACT_DOCUMENT_KEY:?서버 .env에 CONTRACT_DOCUMENT_KEY를 넣으세요}"
+      # backend가 secure 쿠키라 세션 쿠키 이름이 __Host-session이다(AuthCookies.java). 비밀값 아님
+      SPRING_SESSION_COOKIE_NAME: __Host-session
     restart: unless-stopped
 
   frontend:
