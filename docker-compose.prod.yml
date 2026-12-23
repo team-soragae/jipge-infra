@@ -8,6 +8,7 @@
 # - ai: APP_ENV=prod, 외부 API 키와 계약 서류 암호화 키를 넘긴다(공공데이터포털 키는 하나를 두 이름으로)
 # - nginx: 80을 모든 주소에 연다. 443(HTTPS)은 infra #8에서 추가한다
 # - 서버가 다시 켜지면 컨테이너도 다시 켜진다(restart)
+# - 앱 이미지 이름표를 :server로 붙여 로컬(:local)과 구분한다
 # DB(15432)·Valkey(16379)·backend(8080)·ai(8000)는 로컬과 같이 서버 안(127.0.0.1)에서만 열린다.
 
 services:
@@ -24,6 +25,7 @@ services:
     restart: unless-stopped
 
   backend:
+    image: jipge-backend:server
     environment:
       SPRING_PROFILES_ACTIVE: prod
       JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?서버 .env에 JWT_PRIVATE_KEY를 넣으세요}
@@ -31,6 +33,7 @@ services:
     restart: unless-stopped
 
   ai:
+    image: jipge-ai:server
     environment:
       APP_ENV: prod
       VALKEY_PASSWORD: ${VALKEY_PASSWORD}
@@ -43,6 +46,7 @@ services:
     restart: unless-stopped
 
   frontend:
+    image: jipge-frontend:server
     build:
       context: ../jipge-frontend
       args:
