@@ -4,6 +4,7 @@
 #
 # 로컬과 다른 점
 # - backend: prod 프로필. local 프로필의 테스트 로그인·임시 JWT 키·HTTP 쿠키를 서버에서 쓰지 않는다
+#   소득·자산 암호화 키와 내부 API 서비스 토큰 2개를 넘긴다(없으면 켜지 않음)
 # - valkey: 비밀번호를 건다. backend·ai가 같은 VALKEY_PASSWORD를 쓴다
 # - ai: APP_ENV=prod, 외부 API 키와 계약 서류 암호화 키를 넘긴다(공공데이터포털 키는 하나를 두 이름으로)
 #   backend 운영 세션 쿠키 이름(__Host-session)을 읽는다
@@ -31,6 +32,11 @@ services:
       SPRING_PROFILES_ACTIVE: prod
       JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?서버 .env에 JWT_PRIVATE_KEY를 넣으세요}
       VALKEY_PASSWORD: ${VALKEY_PASSWORD}
+      # 소득·자산 암호화 키. 저장된 값을 읽는 데 필요해서 바꾸거나 잃어버리면 안 된다
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?서버 .env에 DATA_ENCRYPTION_KEY를 넣으세요}
+      # ai가 내부 API(/internal/v1)를 부를 때 보내는 서비스 토큰. 둘은 서로 다른 값이다
+      INTERNAL_AI_API_TOKEN: ${INTERNAL_AI_API_TOKEN:?서버 .env에 INTERNAL_AI_API_TOKEN을 넣으세요}
+      INTERNAL_AI_WORKER_TOKEN: ${INTERNAL_AI_WORKER_TOKEN:?서버 .env에 INTERNAL_AI_WORKER_TOKEN을 넣으세요}
     restart: unless-stopped
 
   ai:

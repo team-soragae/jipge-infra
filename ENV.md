@@ -30,6 +30,8 @@
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | compose로 켠 백엔드에 넘기는 구글 OAuth 값 (백엔드 `.env`와 같은 이름) | ✅ | 사용 중 |
 | `VALKEY_PASSWORD` | 서버 Valkey 비밀번호. backend·ai에 같은 값을 넘긴다 (서버만, 로컬은 없음) | ✅ | 서버 |
 | `JWT_PRIVATE_KEY` | backend로 넘기는 JWT 서명 키 (서버만) | ✅ | 서버 |
+| `DATA_ENCRYPTION_KEY` | backend로 넘기는 소득·자산 암호화 키 (서버만, 없으면 켜지지 않음). `openssl rand -base64 32`로 만들고, 저장된 값을 읽는 데 필요해서 바꾸거나 잃어버리면 안 된다 | ✅ | 서버 |
+| `INTERNAL_AI_API_TOKEN`, `INTERNAL_AI_WORKER_TOKEN` | backend로 넘기는 내부 API 서비스 토큰 (서버만, 없으면 켜지지 않음). `openssl rand -hex 32`로 하나씩 만들어 서로 다른 값으로 둔다 | ✅ | 서버 |
 | `DATA_GO_KR_API_KEY` | 공공데이터포털 키 (서버만). 계정당 하나라서 ai의 `HOUSING_DATA_GO_KR_API_KEY`·`CONTRACT_DATA_GO_KR_API_KEY`에 같은 값을 넘긴다. 쓰는 API는 모두 이 계정에서 활용신청한다 | ✅ | 서버 |
 | `HOUSING_ECOS_API_KEY` | ai로 넘기는 한국은행 ECOS 키 (서버만) | ✅ | 서버 |
 | `CONTRACT_ADDR_API_KEY` | ai로 넘기는 주소 검색 API 키 (서버만) | ✅ | 서버 |
@@ -51,8 +53,8 @@
 | `VALKEY_HOST`, `VALKEY_PORT` | Valkey 주소 (기본 `localhost:16379`, compose 안에서는 `valkey:6379`) | | 사용 중 |
 | `VALKEY_PASSWORD` | Valkey 비밀번호 (로컬은 빈 값) | ✅ | 사용 중 |
 | `JWT_PRIVATE_KEY` | 로그인 토큰 서명 키 (운영 필수, 로컬은 비우면 임시 키) | ✅ | 사용 중 |
-| 암호화 키 | 소득·자산 암호화 | ✅ | 예정 (현식) |
-| 서비스 토큰 | 백엔드 ↔ AI 서버 내부 호출 | ✅ | 예정 (현식·소민) |
+| `DATA_ENCRYPTION_KEY` | 소득·자산 암호화 키 (운영 필수, 로컬은 비우면 공개된 개발용 키) | ✅ | 사용 중 |
+| `INTERNAL_AI_API_TOKEN`, `INTERNAL_AI_WORKER_TOKEN` | AI 서버가 내부 API를 부를 때 쓰는 서비스 토큰 (운영 필수, 서로 다른 값. local 프로필은 검사 안 함) | ✅ | 사용 중 |
 
 ### jipge-ai (`.env`)
 
@@ -71,7 +73,7 @@
 | `VALKEY_PASSWORD` | Valkey 비밀번호 (로컬은 빈 값, 서버는 infra `.env` 값을 compose가 넘김) | ✅ | 예정 (소민, compose에는 먼저 넣어 둠) |
 | `SPRING_BASE_URL` | 백엔드 내부 API 주소 (compose 안에서는 `http://backend:8080`) | | 사용 중 |
 | `SPRING_SESSION_COOKIE_NAME` | 읽을 세션 쿠키 이름. 로컬 기본 `session`, 서버는 `__Host-session` (`docker-compose.prod.yml`) | | 사용 중 |
-| 서비스 토큰 | 백엔드 ↔ AI 서버 내부 호출 | ✅ | 예정 (소민) |
+| 서비스 토큰 | 백엔드 내부 API 호출. 백엔드 `INTERNAL_AI_API_TOKEN`·`INTERNAL_AI_WORKER_TOKEN`과 같은 값 | ✅ | 예정 (소민) |
 
 ### jipge-frontend (`.env.local`)
 
