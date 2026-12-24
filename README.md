@@ -123,6 +123,84 @@ docker compose down
 
 > 💡 다른 레포 코드를 받아 온(`git pull`) 뒤에는 `--build`를 붙여야 새 코드로 이미지가 다시 만들어져요.
 
+## 서버(EC2)에서 켜기 (배포 담당)
+
+서버는 이 레포의 `docker-compose.yml` 위에 **`docker-compose.prod.yml`을 겹쳐서** 켜요. 로컬과 다른 점은 이 파일 맨 위에 적어 두었어요(백엔드 prod 프로필, Valkey 비밀번호, 80 포트 공개 등).
+서버 정보는 `VERSIONS.md`, 비밀값 이름은 `ENV.md`를 봐요. **비밀값은 서버의 `jipge-infra/.env`에만 있어요.**
+
+아래 명령은 모두 서버(`ubuntu@...`)에서 실행해요. 길어서 `-f docker-compose.yml -f docker-compose.prod.yml --profile app`을 줄여 `$DC`로 적어요.
+
+```bash
+DC="docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile app"
+```
+
+### 처음 한 번
+
+1. 레포 4개를 나란히 받아요. (`jipge-docs`는 필요 없어요)
+   ```bash
+   mkdir -p ~/jipge && cd ~/jipge
+   git clone -b main https://github.com/team-soragae/jipge-infra.git
+   git clone -b dev https://github.com/team-soragae/jipge-backend.git
+   git clone -b dev https://github.com/team-soragae/jipge-ai.git
+   git clone -b dev https://github.com/team-soragae/jipge-frontend.git
+   ```
+2. `jipge-infra/.env`를 만들어요. `.env.example`을 복사하고 `chmod 600`으로 나만 읽게 해요.
+   - DB 비밀번호 3개, `VALKEY_PASSWORD`: `openssl rand -hex 24`로 새로 만들어요(개발용 값을 쓰지 않아요).
+   - `JWT_PRIVATE_KEY`: jipge-backend `.env.example`에 적힌 명령으로 만들어요.
+   - `CONTRACT_DOCUMENT_KEY`: `openssl rand -base64 32`로 만들어요(계약 서류 암호화 키, 없으면 켜지지 않아요).
+   - `DATA_ENCRYPTION_KEY`: `openssl rand -base64 32`로 만들어요(소득·자산 암호화 키, 잃어버리면 저장된 값을 못 읽어요).
+   - `INTERNAL_AI_API_TOKEN`, `INTERNAL_AI_WORKER_TOKEN`: `openssl rand -hex 32`로 하나씩 만들어 서로 다른 값으로 넣어요.
+   - API 키: `nano .env`로 직접 붙여 넣어요(명령 기록에 남지 않게).
+   - 만든 값은 배포 담당 비밀번호 관리자에도 저장해요. **DB 비밀번호는 DB를 처음 켤 때 정해져서 나중에 바꾸기 어려워요.**
+3. 설정 확인. 아무것도 나오지 않으면 OK예요. 빠진 비밀값이 있으면 이름을 알려 주고 멈춰요.
+   ```bash
+   cd ~/jipge/jipge-infra
+   $DC config -q
+   ```
+
+### 켜기 · 새 코드로 다시 켜기
+
+1. 코드 받기: 네 폴더에서 각각 `git pull`
+2. 이미지 만들기. 서버 메모리가 4GB라서 **하나씩** 빌드해요(백엔드가 가장 오래 걸려요, 5~10분).
+   ```bash
+   $DC build db
+   $DC build backend
+   $DC build ai
+   $DC build frontend
+   ```
+3. 켜기. 바뀐 컨테이너만 다시 켜져요.
+   ```bash
+   $DC up -d
+   ```
+4. AI DB 마이그레이션. 백엔드 테이블은 Spring이 켜질 때 자동으로 만들어요.
+   ```bash
+   $DC exec ai alembic upgrade head
+   ```
+
+### 잘 켜졌는지 확인
+
+| 확인 | 명령 / 주소 | 정상 |
+| --- | --- | --- |
+| 컨테이너 6개 | `$DC ps` | 모두 `Up` |
+| 백엔드 프로필 | `$DC logs backend \| grep -i profile` | `"prod"` |
+| 화면 | 브라우저 `http://<서버 IP>` | 첫 화면 |
+| 백엔드 → DB | 브라우저 `http://<서버 IP>/api/v1/terms` | 약관 목록 JSON |
+| 테스트 로그인 막힘 | 브라우저 `http://<서버 IP>/api/v1/auth/test-login` | 404 |
+| AI → DB | `curl -s http://localhost:8000/health/ready` | `"db":"ok"` |
+| Valkey 비밀번호 | `$DC exec valkey valkey-cli ping` | `NOAUTH` (비밀번호 없이는 거부) |
+
+- `/actuator/health`, `/health`는 Nginx를 거치지 않아서 서버 안에서 `curl`로만 볼 수 있어요.
+- HTTPS가 붙기 전(infra #8)에는 로그인 쿠키가 저장되지 않아서 구글 로그인이 안 돼요.
+
+### 끄기
+
+```bash
+$DC stop
+```
+
+- 서버(EC2)를 껐다 켜면 컨테이너는 자동으로 다시 켜져요(`restart: unless-stopped`).
+- `$DC down -v`는 DB와 Valkey 데이터를 **모두 지워요.** 서버에서는 쓰지 않아요.
+
 ## Nginx 경로 분기
 
 배포 환경처럼 **주소 하나**(http://localhost)로 모든 요청을 받고, 경로를 보고 나눠 보내요(D-08). 설정은 `docker/nginx/default.conf`예요.
