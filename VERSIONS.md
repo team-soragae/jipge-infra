@@ -24,6 +24,17 @@
 | Valkey | 9.1 | `valkey/valkey:9.1-alpine` |
 | Nginx | 1.30 | `nginx:1.30-alpine` (입구 Nginx, 프론트 이미지) |
 
+## 서버 (EC2, infra #7)
+
+| 항목 | 값 |
+| --- | --- |
+| 지역 | 서울 (`ap-northeast-2`) |
+| 인스턴스 | t3.medium (2 vCPU, 메모리 4GB, x86) + 스왑 2GB |
+| 디스크 | 30GB gp3 |
+| OS | Ubuntu 24.04 LTS |
+| Docker | 29.10.2 (Docker 공식 apt 저장소) |
+| Docker Compose | v5.8.1 |
+
 ## 이 버전을 고른 이유
 
 - **Node 24, Java 21**: 장기 지원(LTS) 버전이라 프로젝트 기간 동안 보안 업데이트가 나와요.
