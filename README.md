@@ -201,18 +201,19 @@ DC="docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile ap
 
 주소는 `https://jipge.kro.kr` 하나예요. `http://`나 `www.`으로 오면 Nginx가 이 주소로 넘겨요(`docker/nginx/prod.conf`). 구글 로그인 콜백과 로그인 쿠키가 주소마다 따로라서 하나로 모아요.
 
-- 인증서: Let's Encrypt 무료 인증서 하나에 `jipge.kro.kr`, `www.jipge.kro.kr` 두 이름이 들어 있어요. 서버 `/etc/letsencrypt`에 있고 Nginx가 읽기 전용으로 읽어요.
-- 처음 한 번 발급. 보안그룹에 80·443이 열려 있어야 해요. 발급하는 동안(1분 정도) Nginx를 잠깐 끄고 다시 켜요.
+- 인증서: ZeroSSL 무료 인증서 하나에 `jipge.kro.kr`, `www.jipge.kro.kr` 두 이름이 들어 있어요(만료 2027-03-28). 서버 `/etc/letsencrypt`(certbot 기본 폴더 이름)에 있고 Nginx가 읽기 전용으로 읽어요.
+- Let's Encrypt를 쓰지 않는 이유: `kro.kr`은 여러 사람이 나눠 쓰는 도메인이라 Let's Encrypt 발급 한도(1주일 50개)를 모든 사용자가 같이 써요. 12/28에 두 번 `too many certificates`로 막혀서 한도가 없는 ZeroSSL로 받았어요.
+- 처음 한 번 발급. 보안그룹에 80·443이 열려 있어야 하고, ZeroSSL 계정의 Developer 메뉴에서 받은 EAB 키 2개(KID, HMAC Key)가 필요해요. 발급하는 동안(1분 정도) Nginx를 잠깐 끄고 다시 켜요.
   ```bash
   sudo apt-get install -y certbot
-  sudo certbot certonly --standalone -d jipge.kro.kr -d www.jipge.kro.kr \
+  # 키는 화면과 명령 기록에 남지 않게 입력해요
+  read -rsp 'EAB KID: ' KID; echo; read -rsp 'EAB HMAC Key: ' HMAC; echo
+  sudo certbot certonly --standalone --server https://acme.zerossl.com/v2/DV90 \
+    --eab-kid "$KID" --eab-hmac-key "$HMAC" -d jipge.kro.kr -d www.jipge.kro.kr \
     --pre-hook "docker stop jipge-nginx-1" --post-hook "docker start jipge-nginx-1"
+  unset KID HMAC
   ```
-- 갱신: 인증서는 90일짜리예요. certbot이 하루 두 번 확인해서 만료 30일 전에 자동으로 갱신하고, 위 hook대로 Nginx를 잠깐 껐다 켜요. 갱신이 되는지만 미리 확인해요.
-  ```bash
-  sudo certbot renew --dry-run
-  ```
-- `kro.kr`은 여러 사람이 나눠 쓰는 도메인이라 Let's Encrypt 발급 한도(1주일 50개)를 같이 써요. `too many certificates`가 나오면 메시지의 `retry after` 시간 뒤에 다시 해요.
+- 갱신: 인증서는 90일짜리라 발표(1/15)까지는 갱신할 일이 없어요. certbot 설치 때 켜진 자동 갱신 예약(`certbot.timer`)이 만료 30일 전에 위 hook대로 갱신을 시도해요. 서버를 끄면 예약도 멈춰요.
 
 ### 끄기
 
