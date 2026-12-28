@@ -35,7 +35,7 @@
 | `DATA_GO_KR_API_KEY` | 공공데이터포털 키 (서버만). 계정당 하나라서 ai의 `HOUSING_DATA_GO_KR_API_KEY`·`CONTRACT_DATA_GO_KR_API_KEY`에 같은 값을 넘긴다. 쓰는 API는 모두 이 계정에서 활용신청한다 | ✅ | 서버 |
 | `HOUSING_ECOS_API_KEY` | ai로 넘기는 한국은행 ECOS 키 (서버만) | ✅ | 서버 |
 | `CONTRACT_ADDR_API_KEY` | ai로 넘기는 주소 검색 API 키 (서버만) | ✅ | 서버 |
-| `CONTRACT_DOCUMENT_KEY` | ai로 넘기는 계약 서류 암호화 키 (서버만, 없으면 켜지 않음). 배포 담당이 `openssl rand -base64 32`로 만들고 원본은 비밀번호 관리자에 둔다 | ✅ | 서버 |
+| `CONTRACT_DOCUMENT_KEY` | ai로 넘기는 계약 서류 암호화 키 (서버만, 없으면 켜지 않음). 배포 담당이 `openssl rand -base64 32 | tr '+/' '-_'`로 만들고(Fernet 형식이라 `+`, `/`가 있으면 ai가 켜지지 않는다) 원본은 비밀번호 관리자에 둔다 | ✅ | 서버 |
 | `VITE_KAKAO_MAP_KEY` | frontend 이미지를 빌드할 때 넘기는 카카오맵 키 (서버만, 브라우저에 공개됨) | ⚠️ | 서버 |
 | 이미지 태그 | 운영에서 실행할 이미지 버전 | | 예정 (혜빈) |
 

@@ -24,7 +24,8 @@ docker compose down                          # 끄기 (데이터 유지)
 | `docker-compose.yml` | db(PostgreSQL 17 + PostGIS + pgvector, 헬스체크), valkey(9.1, AOF 켬), backend·ai·frontend·nginx(`app` 프로필일 때만 실행) 서비스, 포트 | 포트를 바꾸면 jipge-ai·jipge-backend의 `.env.example`·설정, jipge-docs 개발환경 문서, README를 같이 고쳐야 한다 |
 | `docker/postgres/Dockerfile` | PostGIS 이미지 + pgvector 설치 | 모든 팀원이 `up -d --build` 다시 실행 |
 | `docker/postgres/init/01-init.sh` | 확장 설치, 계정·스키마(`jipge_back`, `jipge_ai`) 생성 | **DB를 처음 만들 때만 실행된다.** 기존 팀원은 `down -v` 후 다시 올려야 반영되므로 PR에 반드시 적는다 |
-| `docker/nginx/default.conf` | 입구 Nginx 경로 분기(`/api`→backend, `/ai`→ai, `/internal` 차단, `/`→frontend), SSE 버퍼링 해제 | 경로를 바꾸면 jipge-docs API 명세·개발환경 문서와 프론트 호출 경로를 같이 확인 |
+| `docker/nginx/snippets/jipge-routes.conf` | 입구 Nginx 경로 분기(`/api`→backend, `/ai`→ai, `/internal` 차단, `/`→frontend), SSE 버퍼링 해제. 로컬·서버 공통 | 경로를 바꾸면 jipge-docs API 명세·개발환경 문서와 프론트 호출 경로를 같이 확인 |
+| `docker/nginx/default.conf`, `docker/nginx/prod.conf` | 로컬(80)과 서버(80→https 넘기기, 443 인증서, www→대표 주소) server 블록. 둘 다 위 경로 파일을 include | `prod.conf`의 도메인·인증서 경로를 바꾸면 서버 certbot 인증서 이름과 구글 콘솔 등록 주소를 같이 확인 |
 | `.env.example` | DB 비밀번호, compose 백엔드용 구글 OAuth 변수(가상 값) | 팀원 `.env` 갱신 필요, ENV.md도 같이 고친다 |
 | `VERSIONS.md` | 팀 전체 버전 기준표 | 각 레포 버전 설정과 jipge-docs 문서를 같이 확인 |
 | `.github/workflows/docker-image.yml` | 공통 이미지 빌드 workflow(PR은 빌드만, `main` push는 GHCR에 `sha-*`·`latest` 태그로 올림). 다른 레포가 `@main`으로 불러 씀 | 모든 레포 CI에 바로 적용된다. 입력값을 바꾸면 README의 "내 레포에 붙이는 법"과 각 레포 `ci.yml`을 같이 확인 |
@@ -41,4 +42,4 @@ docker compose down                          # 끄기 (데이터 유지)
 
 ## 4. 앞으로 들어올 것 (WBS 기준)
 
-EC2 배포용 compose, HTTPS, CD 자동 배포. 추가할 때는 jipge-docs의 개발환경 문서(`architecture/`)와 내용을 맞춘다.
+CD 자동 배포. (EC2 배포용 compose는 #7, HTTPS는 #8에서 들어왔다) 추가할 때는 jipge-docs의 개발환경 문서(`architecture/`)와 내용을 맞춘다.

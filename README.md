@@ -147,7 +147,7 @@ DC="docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile ap
 2. `jipge-infra/.env`를 만들어요. `.env.example`을 복사하고 `chmod 600`으로 나만 읽게 해요.
    - DB 비밀번호 3개, `VALKEY_PASSWORD`: `openssl rand -hex 24`로 새로 만들어요(개발용 값을 쓰지 않아요).
    - `JWT_PRIVATE_KEY`: jipge-backend `.env.example`에 적힌 명령으로 만들어요.
-   - `CONTRACT_DOCUMENT_KEY`: `openssl rand -base64 32`로 만들어요(계약 서류 암호화 키, 없으면 켜지지 않아요).
+   - `CONTRACT_DOCUMENT_KEY`: `openssl rand -base64 32 | tr '+/' '-_'`로 만들어요(계약 서류 암호화 키, 없으면 켜지지 않아요). Fernet 형식이라 `tr`로 `+`, `/`를 바꿔야 해요. 안 바꾸면 ai가 "형식이 틀립니다"로 켜지지 않아요.
    - `DATA_ENCRYPTION_KEY`: `openssl rand -base64 32`로 만들어요(소득·자산 암호화 키, 잃어버리면 저장된 값을 못 읽어요).
    - `INTERNAL_AI_API_TOKEN`, `INTERNAL_AI_WORKER_TOKEN`: `openssl rand -hex 32`로 하나씩 만들어 서로 다른 값으로 넣어요.
    - API 키: `nano .env`로 직접 붙여 넣어요(명령 기록에 남지 않게).
@@ -176,6 +176,10 @@ DC="docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile ap
    ```bash
    $DC exec ai alembic upgrade head
    ```
+5. backend·ai를 새로 켰으면 Nginx도 다시 켜요. Nginx는 켜질 때 찾은 컨테이너 주소를 계속 써서, 안 하면 `502 Bad Gateway`가 나요.
+   ```bash
+   $DC restart nginx
+   ```
 
 ### 잘 켜졌는지 확인
 
@@ -183,14 +187,32 @@ DC="docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile ap
 | --- | --- | --- |
 | 컨테이너 6개 | `$DC ps` | 모두 `Up` |
 | 백엔드 프로필 | `$DC logs backend \| grep -i profile` | `"prod"` |
-| 화면 | 브라우저 `http://<서버 IP>` | 첫 화면 |
-| 백엔드 → DB | 브라우저 `http://<서버 IP>/api/v1/terms` | 약관 목록 JSON |
-| 테스트 로그인 막힘 | 브라우저 `http://<서버 IP>/api/v1/auth/test-login` | 404 |
+| 화면 | 브라우저 `https://jipge.kro.kr` | 첫 화면, 주소창 자물쇠 |
+| http·www 넘기기 | 브라우저 `http://www.jipge.kro.kr` | `https://jipge.kro.kr`로 바뀜 |
+| 백엔드 → DB | 브라우저 `https://jipge.kro.kr/api/v1/terms` | 약관 목록 JSON |
+| 테스트 로그인 막힘 | 브라우저 `https://jipge.kro.kr/api/v1/auth/test-login` | 404 |
 | AI → DB | `curl -s http://localhost:8000/health/ready` | `"db":"ok"` |
 | Valkey 비밀번호 | `$DC exec valkey valkey-cli ping` | `NOAUTH` (비밀번호 없이는 거부) |
 
 - `/actuator/health`, `/health`는 Nginx를 거치지 않아서 서버 안에서 `curl`로만 볼 수 있어요.
-- HTTPS가 붙기 전(infra #8)에는 로그인 쿠키가 저장되지 않아서 구글 로그인이 안 돼요.
+- 구글 로그인은 HTTPS 주소에서만 돼요(로그인 쿠키가 secure라서요).
+
+### HTTPS (인증서)
+
+주소는 `https://jipge.kro.kr` 하나예요. `http://`나 `www.`으로 오면 Nginx가 이 주소로 넘겨요(`docker/nginx/prod.conf`). 구글 로그인 콜백과 로그인 쿠키가 주소마다 따로라서 하나로 모아요.
+
+- 인증서: Let's Encrypt 무료 인증서 하나에 `jipge.kro.kr`, `www.jipge.kro.kr` 두 이름이 들어 있어요. 서버 `/etc/letsencrypt`에 있고 Nginx가 읽기 전용으로 읽어요.
+- 처음 한 번 발급. 보안그룹에 80·443이 열려 있어야 해요. 발급하는 동안(1분 정도) Nginx를 잠깐 끄고 다시 켜요.
+  ```bash
+  sudo apt-get install -y certbot
+  sudo certbot certonly --standalone -d jipge.kro.kr -d www.jipge.kro.kr \
+    --pre-hook "docker stop jipge-nginx-1" --post-hook "docker start jipge-nginx-1"
+  ```
+- 갱신: 인증서는 90일짜리예요. certbot이 하루 두 번 확인해서 만료 30일 전에 자동으로 갱신하고, 위 hook대로 Nginx를 잠깐 껐다 켜요. 갱신이 되는지만 미리 확인해요.
+  ```bash
+  sudo certbot renew --dry-run
+  ```
+- `kro.kr`은 여러 사람이 나눠 쓰는 도메인이라 Let's Encrypt 발급 한도(1주일 50개)를 같이 써요. `too many certificates`가 나오면 메시지의 `retry after` 시간 뒤에 다시 해요.
 
 ### 끄기
 
@@ -203,7 +225,7 @@ $DC stop
 
 ## Nginx 경로 분기
 
-배포 환경처럼 **주소 하나**(http://localhost)로 모든 요청을 받고, 경로를 보고 나눠 보내요(D-08). 설정은 `docker/nginx/default.conf`예요.
+배포 환경처럼 **주소 하나**(http://localhost)로 모든 요청을 받고, 경로를 보고 나눠 보내요(D-08). 경로 설정은 `docker/nginx/snippets/jipge-routes.conf` 한 곳에 있고, 로컬(`default.conf`)과 서버(`prod.conf`)가 같이 써요.
 
 | 경로 | 가는 곳 | 비고 |
 | --- | --- | --- |
@@ -213,7 +235,7 @@ $DC stop
 | `/` | 화면 (React) | |
 
 - 경로는 바꾸지 않고 그대로 넘겨요. 예를 들어 `/ai/v1/turns/1/events`는 AI 서버에도 `/ai/v1/turns/1/events`로 가요.
-- HTTPS는 배포 단계에서 추가해요.
+- 서버는 `prod.conf`로 HTTPS를 받아요. 위 "HTTPS (인증서)"를 보세요.
 
 ## DB 구성
 
