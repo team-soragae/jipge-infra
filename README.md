@@ -215,6 +215,53 @@ DC="docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile ap
   ```
 - 갱신: 인증서는 90일짜리라 발표(1/15)까지는 갱신할 일이 없어요. certbot 설치 때 켜진 자동 갱신 예약(`certbot.timer`)이 만료 30일 전에 위 hook대로 갱신을 시도해요. 서버를 끄면 예약도 멈춰요.
 
+### 상태·로그 보기 (infra #10)
+
+**상태 한 번에 보기.** 읽기만 하는 스크립트라 아무 때나 돌려도 돼요. 문제가 있으면 ❌ 줄에 다음에 칠 명령이 같이 나와요.
+
+```bash
+cd ~/jipge/jipge-infra
+./scripts/health.sh
+```
+
+| 순서 | 보는 것 | 정상 |
+| --- | --- | --- |
+| 1 | 컨테이너 6개 | 모두 켜짐 |
+| 2 | 서버 안에서 backend `/actuator/health`, ai `/health/ready` | 200 (DB·Valkey 연결 포함) |
+| 3 | 밖 주소: 화면, `/api/v1/terms`, `/ai/v1/addresses` | 200, 200, 401 (로그인 없이 부르면 ai가 401로 답해요. ai까지 닿았다는 뜻) |
+| 4 | HTTPS 인증서 남은 날 | 14일 이상 |
+| 5 | 디스크, 남은 메모리 | 80% 미만, 300MB 이상 |
+| 6 | 최근 1시간 backend·ai·nginx 오류 줄 수 | 0줄 (내용은 출력하지 않아요) |
+
+**로그 보기.** 컨테이너 이름은 `db`, `valkey`, `backend`, `ai`, `frontend`, `nginx`예요.
+
+```bash
+$DC logs --tail 100 ai                      # 마지막 100줄
+$DC logs -f --tail 20 backend               # 실시간으로 계속 보기 (Ctrl+C로 멈춤)
+$DC logs --since 10m ai                     # 최근 10분
+$DC logs --since 1h backend | grep -E 'ERROR|Exception'    # 최근 1시간 오류만
+$DC logs --since 1h nginx | grep -E '" (5[0-9][0-9]) '     # Nginx가 5xx로 답한 요청
+```
+
+- 로그는 컨테이너마다 **10MB × 3개**까지만 남아요(`docker-compose.prod.yml`의 `x-logging`). 기본값은 끝없이 쌓여 디스크를 채워요.
+- 컨테이너를 다시 만들면(새 이미지로 `up`) **그 전 로그는 사라져요.** 오류를 조사하는 중이면 다시 빌드하기 전에 필요한 부분만 서버에 저장하고, 다 보면 지워요.
+  ```bash
+  $DC logs --since 1h ai > ~/ai-log.txt     # 저장
+  rm ~/ai-log.txt                           # 다 본 뒤
+  ```
+- 로그를 채팅·이슈·PR에 붙일 때는 **오류 줄만** 옮기고 토큰, 쿠키, 주소, 이메일이 없는지 확인해요. 로그 파일을 통째로 내려받거나 올리지 않아요.
+
+**증상별로 볼 곳**
+
+| 증상 | 먼저 할 것 |
+| --- | --- |
+| 화면이 안 열림 | EC2가 켜져 있는지 → `./scripts/health.sh` |
+| `502 Bad Gateway` | `$DC restart nginx` (backend·ai를 새로 켠 뒤 Nginx가 옛 주소를 쓰는 경우) |
+| 컨테이너가 `restarting` | `$DC logs --tail 50 <이름>`의 마지막 오류. `.env` 값이 빠졌거나 형식이 틀린 경우가 많아요 |
+| 채팅·추천이 오류 | `$DC logs --since 10m ai`, `$DC logs --since 10m backend` |
+| 디스크 80% 이상 | `docker image prune -f` (지금 안 쓰는 이미지 정리. **`docker volume prune`은 DB를 지우니 쓰지 않아요**) |
+| SSH 접속이 안 됨 | 보안그룹 22번이 지금 내 IP인지 확인 |
+
 ### 끄기
 
 ```bash

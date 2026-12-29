@@ -26,6 +26,7 @@ docker compose down                          # 끄기 (데이터 유지)
 | `docker/postgres/init/01-init.sh` | 확장 설치, 계정·스키마(`jipge_back`, `jipge_ai`) 생성 | **DB를 처음 만들 때만 실행된다.** 기존 팀원은 `down -v` 후 다시 올려야 반영되므로 PR에 반드시 적는다 |
 | `docker/nginx/snippets/jipge-routes.conf` | 입구 Nginx 경로 분기(`/api`→backend, `/ai`→ai, `/internal` 차단, `/`→frontend), SSE 버퍼링 해제. 로컬·서버 공통 | 경로를 바꾸면 jipge-docs API 명세·개발환경 문서와 프론트 호출 경로를 같이 확인 |
 | `docker/nginx/default.conf`, `docker/nginx/prod.conf` | 로컬(80)과 서버(80→https 넘기기, 443 인증서, www→대표 주소) server 블록. 둘 다 위 경로 파일을 include | `prod.conf`의 도메인·인증서 경로를 바꾸면 서버 certbot 인증서 이름과 구글 콘솔 등록 주소를 같이 확인 |
+| `scripts/health.sh` | 서버 상태 한 번에 보기(컨테이너, 앱 헬스, 밖 주소, 인증서, 디스크·메모리, 오류 줄 수). 읽기만 한다 | 확인 항목을 바꾸면 README "상태·로그 보기" 표를 같이 고친다. 로그 내용은 출력하지 않는다 |
 | `.env.example` | DB 비밀번호, compose 백엔드용 구글 OAuth 변수(가상 값) | 팀원 `.env` 갱신 필요, ENV.md도 같이 고친다 |
 | `VERSIONS.md` | 팀 전체 버전 기준표 | 각 레포 버전 설정과 jipge-docs 문서를 같이 확인 |
 | `.github/workflows/docker-image.yml` | 공통 이미지 빌드 workflow(PR은 빌드만, `main` push는 GHCR에 `sha-*`·`latest` 태그로 올림). 다른 레포가 `@main`으로 불러 씀 | 모든 레포 CI에 바로 적용된다. 입력값을 바꾸면 README의 "내 레포에 붙이는 법"과 각 레포 `ci.yml`을 같이 확인 |
