@@ -19,6 +19,13 @@ on:
         required: false
         type: boolean
         default: false
+    secrets:
+      build-args:
+        # 이미지를 빌드할 때 Dockerfile의 ARG로 넘길 값. 한 줄에 하나씩 NAME=값
+        # 예) frontend: VITE_KAKAO_MAP_KEY (브라우저에 공개되는 키라 이미지·빌드 기록에 남아도 된다)
+        # 서버 비밀번호·API 키처럼 진짜 비밀값은 넣지 않는다. 그런 값은 서버 .env로 실행할 때 넣는다
+        description: Dockerfile ARG로 넘길 값 (NAME=값, 한 줄에 하나)
+        required: false
 
 jobs:
   build:
@@ -54,6 +61,7 @@ jobs:
           context: ${{ inputs.context }}
           platforms: linux/amd64
           push: ${{ inputs.push }}
+          build-args: ${{ secrets.build-args }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ inputs.image-name }}

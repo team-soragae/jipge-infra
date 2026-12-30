@@ -94,9 +94,10 @@
 | `EC2_HOST` | jipge-infra | 배포할 서버 주소 | 예정 |
 | `EC2_USER` | jipge-infra | 서버 접속 계정 | 예정 |
 | `EC2_SSH_KEY` | jipge-infra | 서버 접속용 SSH 개인 키 | 예정 |
+| `VITE_KAKAO_MAP_KEY` | jipge-frontend | frontend 이미지를 CI에서 빌드할 때 공통 workflow의 `build-args`로 넘기는 카카오맵 JavaScript 키 (브라우저에 공개되는 키) | 예정 |
 
 - 이미지를 GHCR에 올릴 때는 GitHub가 자동으로 주는 `GITHUB_TOKEN`을 써서 따로 등록하지 않아요.
-- 프론트 이미지를 CI에서 빌드할 때 `VITE_KAKAO_MAP_KEY`가 필요하면 jipge-frontend의 Secrets에 추가하고 이 표에 적어요.
+- 이미지 빌드에 값이 필요하면(Dockerfile `ARG`) 공통 workflow의 `build-args`로 넘겨요. 이미지·빌드 기록에 남으므로 브라우저에 공개되는 값만 넣고, 진짜 비밀값은 서버 `.env`로 실행할 때 넣어요.
 
 ## 4. 키 관리 규칙
 
