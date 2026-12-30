@@ -38,7 +38,7 @@
 | `CONTRACT_DOCUMENT_KEY` | ai로 넘기는 계약 서류 암호화 키 (서버만, 없으면 켜지 않음). 배포 담당이 `openssl rand -base64 32 | tr '+/' '-_'`로 만들고(Fernet 형식이라 `+`, `/`가 있으면 ai가 켜지지 않는다) 원본은 비밀번호 관리자에 둔다 | ✅ | 서버 |
 | `VITE_KAKAO_MAP_KEY` | frontend 이미지를 빌드할 때 넘기는 카카오맵 키 (서버만, 브라우저에 공개됨) | ⚠️ | 서버 |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_API_KEY` | ai로 넘기는 LLM·임베딩 키 (서버만). 비어 있어도 켜지고, 쓰는 제공사 키만 운영용으로 따로 발급해 넣는다. `GOOGLE_API_KEY`는 법령 검색 임베딩에도 쓴다 | ✅ | 서버 |
-| 이미지 태그 | 운영에서 실행할 이미지 버전 | | 예정 (혜빈) |
+| `BACKEND_IMAGE_TAG`, `AI_IMAGE_TAG`, `FRONTEND_IMAGE_TAG` | 운영에서 실행할 앱 이미지 태그 (서버만). CI가 각 레포 `main`에서 만든 `sha-<커밋 7자리>`를 적는다. 비워 두면 서버에서 빌드한 `:server` 이미지를 쓴다. `latest`는 쓰지 않는다 | | 서버 |
 
 ### jipge-backend (`.env`)
 
