@@ -182,6 +182,35 @@ DC="docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile ap
    $DC restart nginx
    ```
 
+### 이미지로 배포하기 (CI가 만든 이미지 받기)
+
+각 레포 `main`에 머지되면 CI가 이미지를 `ghcr.io/team-soragae/jipge-*`에 `sha-<커밋 7자리>` 태그로 올려요([공통 CI](#공통-ci-이미지-빌드--ghcr)). 서버는 빌드하지 않고 받아서 켜기만 해요. 서버 메모리(4GB)를 빌드에 쓰지 않아서 사용자가 있을 때도 배포할 수 있고, 되돌릴 때도 태그만 바꾸면 돼요.
+
+1. 태그 확인: 각 레포 `main` 최신 커밋의 앞 7자리예요. 그 커밋의 CI `image` 작업이 초록색이어야 이미지가 있어요.
+   ```bash
+   for r in backend ai frontend; do git -C ../jipge-$r fetch -q origin && echo "$r sha-$(git -C ../jipge-$r rev-parse --short=7 origin/main)"; done
+   ```
+2. 서버 `.env`에 태그 적기 (`nano .env`)
+   ```
+   BACKEND_IMAGE_TAG=sha-xxxxxxx
+   AI_IMAGE_TAG=sha-xxxxxxx
+   FRONTEND_IMAGE_TAG=sha-xxxxxxx
+   ```
+3. 이미지 받기
+   ```bash
+   $DC pull backend ai frontend
+   ```
+   - `denied`·`unauthorized`가 나오면 패키지가 비공개예요. 배포 담당이 `read:packages` 권한 토큰으로 한 번 로그인해요(`docker login ghcr.io -u <GitHub 아이디>`, 비밀번호 칸에 토큰). 토큰은 채팅·문서에 적지 않아요.
+4. 켜기 → AI DB 마이그레이션 → Nginx 다시 켜기 (위 "켜기 · 새 코드로 다시 켜기"의 3~5번과 같아요)
+   ```bash
+   $DC up -d
+   $DC exec ai alembic upgrade head
+   $DC restart nginx
+   ```
+
+- **되돌리기**: `.env`의 태그를 전에 쓰던 값으로 바꾸고 3~4번을 다시 해요. 전 태그는 배포할 때마다 기록해 둬요.
+- **서버에서 빌드하는 방법으로 돌아가기**: `.env`의 세 태그를 지우거나 주석 처리하고 "켜기 · 새 코드로 다시 켜기"대로 해요. 태그가 남아 있는 채로 `$DC build`를 하면 서버에서 만든 이미지에 CI 태그 이름이 붙어 헷갈려요.
+
 ### 잘 켜졌는지 확인
 
 | 확인 | 명령 / 주소 | 정상 |

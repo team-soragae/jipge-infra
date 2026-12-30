@@ -1,5 +1,6 @@
 # 서버(EC2)에서만 쓰는 설정. docker-compose.yml 위에 덮어쓴다(infra #7).
 #   docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile app up -d --build
+#   이미지로 배포할 때는 build 대신 pull (README "이미지로 배포하기")
 # 로컬 개발에는 쓰지 않는다. 비밀값은 서버의 jipge-infra/.env 한 곳에만 둔다(ENV.md).
 #
 # 로컬과 다른 점
@@ -12,7 +13,8 @@
 # - nginx: 80·443을 모든 주소에 연다. 80은 https로 넘기고, 인증서는 서버 /etc/letsencrypt에서 읽는다(infra #8)
 # - 서버가 다시 켜지면 컨테이너도 다시 켜진다(restart)
 # - 컨테이너 로그를 10MB × 3개까지만 남긴다. 기본값은 끝없이 쌓여 디스크(30GB)를 채운다(infra #10)
-# - 앱 이미지 이름표를 :server로 붙여 로컬(:local)과 구분한다
+# - 앱 이미지는 GHCR 이름(ghcr.io/team-soragae/jipge-*)을 쓴다. 서버 .env의 *_IMAGE_TAG에 sha-<커밋 7자리>를
+#   적으면 CI가 만든 이미지를 받아(pull) 실행하고, 비워 두면 :server 이름표로 서버에서 빌드한다(대체 방법)
 # DB(15432)·Valkey(16379)·backend(8080)·ai(8000)는 로컬과 같이 서버 안(127.0.0.1)에서만 열린다.
 
 # 모든 서비스에 같은 로그 크기 제한을 붙인다. 컨테이너를 다시 만들면(up, 새 이미지) 그 전 로그는 사라진다
@@ -38,7 +40,7 @@ services:
     logging: *logging
 
   backend:
-    image: jipge-backend:server
+    image: ghcr.io/team-soragae/jipge-backend:${BACKEND_IMAGE_TAG:-server}
     environment:
       SPRING_PROFILES_ACTIVE: prod
       JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?서버 .env에 JWT_PRIVATE_KEY를 넣으세요}
@@ -52,7 +54,7 @@ services:
     logging: *logging
 
   ai:
-    image: jipge-ai:server
+    image: ghcr.io/team-soragae/jipge-ai:${AI_IMAGE_TAG:-server}
     environment:
       APP_ENV: prod
       VALKEY_PASSWORD: ${VALKEY_PASSWORD}
@@ -77,7 +79,7 @@ services:
     logging: *logging
 
   frontend:
-    image: jipge-frontend:server
+    image: ghcr.io/team-soragae/jipge-frontend:${FRONTEND_IMAGE_TAG:-server}
     build:
       context: ../jipge-frontend
       args:
