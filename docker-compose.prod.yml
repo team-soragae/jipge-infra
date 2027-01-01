@@ -70,8 +70,17 @@ services:
       # backend 내부 API(/internal/v1)를 부를 때 보내는 서비스 토큰. backend에 넘기는 값과 같다(ai #136)
       INTERNAL_AI_API_TOKEN: ${INTERNAL_AI_API_TOKEN}
       INTERNAL_AI_WORKER_TOKEN: ${INTERNAL_AI_WORKER_TOKEN}
-      # LLM·임베딩 키. 쓰는 제공사 키만 서버 .env에 넣고, 나머지는 비워 둔다
-      # GOOGLE_API_KEY는 법령 검색 임베딩(Gemini)에도 쓴다(ai #139)
+      # Gemini 키는 기능별로 나눈다. 어느 기능이 얼마나 쓰는지 따로 보려고 이름이 다르다(ai #160)
+      # AGENT_는 운영에서 없으면 ai가 켜지지 않아서(ai #163) compose에서도 먼저 막는다
+      AGENT_GOOGLE_API_KEY: ${AGENT_GOOGLE_API_KEY:?서버 .env에 AGENT_GOOGLE_API_KEY를 넣으세요}
+      POLICY_GOOGLE_API_KEY: ${POLICY_GOOGLE_API_KEY:-}
+      CONTRACT_GOOGLE_API_KEY: ${CONTRACT_GOOGLE_API_KEY:-}
+      # 서비스 전체가 하루(한국 날짜)에 부를 수 있는 LLM 호출 수(ai #169). 비우면 500
+      AGENT_LLM_DAILY_CALL_LIMIT: ${AGENT_LLM_DAILY_CALL_LIMIT:-}
+      # 어느 배포에서 나온 턴 기록인지 구분한다(ai #167). TEST_ROUND는 외부 테스트 회차, APP_VERSION은 배포한 ai 커밋
+      TEST_ROUND: ${TEST_ROUND:-}
+      APP_VERSION: ${APP_VERSION:-}
+      # 예전 LLM·임베딩 키 이름. 세 기능이 모두 새 이름을 읽게 바뀌면 GOOGLE_API_KEY를 지운다
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}

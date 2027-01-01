@@ -38,7 +38,8 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: 5432
-      DB_NAME: jipge
+      # 서버 .env에서 바꿀 수 있다(외부 테스트 기간에는 jipge_test). 없으면 jipge
+      DB_NAME: ${DB_NAME:-jipge}
       DB_USERNAME: jipge_back
       DB_PASSWORD: ${JIPGE_BACK_DB_PASSWORD}
       # 로컬 개발용 compose라서 local 프로필로 켠다(JWT 임시 키, HTTP 쿠키)
@@ -65,7 +66,8 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: 5432
-      DB_NAME: jipge
+      # 서버 .env에서 바꿀 수 있다(외부 테스트 기간에는 jipge_test). 없으면 jipge
+      DB_NAME: ${DB_NAME:-jipge}
       DB_USER: jipge_ai
       DB_PASSWORD: ${JIPGE_AI_DB_PASSWORD}
       VALKEY_HOST: valkey

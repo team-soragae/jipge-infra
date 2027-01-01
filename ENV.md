@@ -37,7 +37,12 @@
 | `CONTRACT_ADDR_API_KEY` | ai로 넘기는 주소 검색 API 키 (서버만) | ✅ | 서버 |
 | `CONTRACT_DOCUMENT_KEY` | ai로 넘기는 계약 서류 암호화 키 (서버만, 없으면 켜지 않음). 배포 담당이 `openssl rand -base64 32 | tr '+/' '-_'`로 만들고(Fernet 형식이라 `+`, `/`가 있으면 ai가 켜지지 않는다) 원본은 비밀번호 관리자에 둔다 | ✅ | 서버 |
 | `VITE_KAKAO_MAP_KEY` | frontend 이미지를 빌드할 때 넘기는 카카오맵 키 (서버만, 브라우저에 공개됨) | ⚠️ | 서버 |
-| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_API_KEY` | ai로 넘기는 LLM·임베딩 키 (서버만). 비어 있어도 켜지고, 쓰는 제공사 키만 운영용으로 따로 발급해 넣는다. `GOOGLE_API_KEY`는 법령 검색 임베딩에도 쓴다 | ✅ | 서버 |
+| `DB_NAME` | backend·ai가 쓸 DB 이름. 없으면 `jipge`. 외부 테스트 기간 서버는 `jipge_test` | | 서버 |
+| `AGENT_GOOGLE_API_KEY` | ai로 넘기는 Agent 의도·조건 추출용 Gemini 키 (서버만, 없으면 켜지지 않음) | ✅ | 서버 |
+| `POLICY_GOOGLE_API_KEY`, `CONTRACT_GOOGLE_API_KEY` | ai로 넘기는 공고문 임베딩(정책)·법령 검색 임베딩(계약)용 Gemini 키 (서버만). 기능별 사용량을 나눠 보려고 키를 따로 둔다 | ✅ | 서버 |
+| `AGENT_LLM_DAILY_CALL_LIMIT` | 서비스 전체가 하루에 부를 수 있는 LLM 호출 수 (서버만, 비우면 500). 외부 테스트 서버는 `1500` | | 서버 |
+| `TEST_ROUND`, `APP_VERSION` | 턴 기록(trace)에 남길 외부 테스트 회차(숫자)와 배포한 ai 커밋 7자리 (서버만, 비어 있어도 켜짐) | | 서버 |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_API_KEY` | 예전 LLM·임베딩 키 이름 (서버만). 세 기능이 새 이름으로 바뀌면 `GOOGLE_API_KEY`는 지운다 | ✅ | 서버 |
 | `BACKEND_IMAGE_TAG`, `AI_IMAGE_TAG`, `FRONTEND_IMAGE_TAG` | 운영에서 실행할 앱 이미지 태그 (서버만). CI가 각 레포 `main`에서 만든 `sha-<커밋 7자리>`를 적는다. 비워 두면 서버에서 빌드한 `:server` 이미지를 쓴다. `latest`는 쓰지 않는다 | | 서버 |
 
 ### jipge-backend (`.env`)
@@ -66,10 +71,12 @@
 | `DB_PASSWORD` | infra `.env`의 `JIPGE_AI_DB_PASSWORD`와 같은 값 | ✅ | 사용 중 |
 | `HOUSING_DATA_GO_KR_API_KEY` | 공공데이터포털 키 (국토부 실거래가, 서울시 버스 노선) | ✅ | 사용 중 |
 | `HOUSING_ECOS_API_KEY` | 한국은행 ECOS 키 (기준 금리) | ✅ | 사용 중 |
-| `POLICY_` 키 | 공고·정책 데이터 | ✅ | 예정 (용현) |
+| `POLICY_GOOGLE_API_KEY` | 공고문 임베딩 Gemini 키 (용현) | ✅ | 사용 중 |
 | `CONTRACT_ADDR_API_KEY`, `CONTRACT_DATA_GO_KR_API_KEY` | 계약 분석 외부 API | ✅ | 사용 중 |
 | `CONTRACT_DOCUMENT_KEY` | 계약 서류 암호화 키 (운영 키는 배포 담당이 만들고 서버 `.env`에만 둔다) | ✅ | 예정 (화영) |
-| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_API_KEY` | LLM 답변(소민), 법령 검색 임베딩(화영, `GOOGLE_API_KEY`). 서버는 infra `.env` 값을 compose가 넘김 | ✅ | 사용 중 |
+| `AGENT_GOOGLE_API_KEY`, `CONTRACT_GOOGLE_API_KEY` | Agent 의도·조건 추출(소민), 법령 검색 임베딩(화영) Gemini 키. 서버는 infra `.env` 값을 compose가 넘김 | ✅ | 사용 중 |
+| `AGENT_LLM_DAILY_CALL_LIMIT`, `TEST_ROUND`, `APP_VERSION` | 하루 LLM 호출 상한, 턴 기록의 배포 구분 (로컬은 비워 둠) | | 사용 중 |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_API_KEY` | 예전 키 이름. 모두 새 이름으로 바뀌면 지운다 | ✅ | 사용 중 |
 | `VALKEY_HOST`, `VALKEY_PORT` | Valkey 주소 (compose 안에서는 `valkey:6379`) | | 예정 (소민, compose에는 먼저 넣어 둠) |
 | `VALKEY_PASSWORD` | Valkey 비밀번호 (로컬은 빈 값, 서버는 infra `.env` 값을 compose가 넘김) | ✅ | 예정 (소민, compose에는 먼저 넣어 둠) |
 | `SPRING_BASE_URL` | 백엔드 내부 API 주소 (compose 안에서는 `http://backend:8080`) | | 사용 중 |
