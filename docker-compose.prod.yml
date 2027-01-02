@@ -80,6 +80,8 @@ services:
       # 어느 배포에서 나온 턴 기록인지 구분한다(ai #167). TEST_ROUND는 외부 테스트 회차, APP_VERSION은 배포한 ai 커밋
       TEST_ROUND: ${TEST_ROUND:-}
       APP_VERSION: ${APP_VERSION:-}
+      # 채팅에서 LLM·임베딩을 부를지 정하는 스위치(ai llm_enabled). 비우면 운영에서 켜지고, 급할 때 .env에 false를 넣어 끈다
+      LLM_ENABLED: ${LLM_ENABLED:-}
       # 예전 LLM·임베딩 키 이름. 세 기능이 모두 새 이름을 읽게 바뀌면 GOOGLE_API_KEY를 지운다
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
