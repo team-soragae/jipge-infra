@@ -50,6 +50,8 @@ services:
       # ai가 내부 API(/internal/v1)를 부를 때 보내는 서비스 토큰. 둘은 서로 다른 값이다
       INTERNAL_AI_API_TOKEN: ${INTERNAL_AI_API_TOKEN:?서버 .env에 INTERNAL_AI_API_TOKEN을 넣으세요}
       INTERNAL_AI_WORKER_TOKEN: ${INTERNAL_AI_WORKER_TOKEN:?서버 .env에 INTERNAL_AI_WORKER_TOKEN을 넣으세요}
+      # 회원 한 명의 하루 AI 질문 수(backend jipge.quota.member-daily). 비우면 30(외부 테스트 값). 팀 내부 테스트 때만 .env로 크게 올린다
+      JIPGE_QUOTA_MEMBERDAILY: ${JIPGE_QUOTA_MEMBERDAILY:-30}
     restart: unless-stopped
     logging: *logging
 

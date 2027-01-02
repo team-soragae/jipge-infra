@@ -43,6 +43,7 @@
 | `AGENT_LLM_DAILY_CALL_LIMIT` | 서비스 전체가 하루에 부를 수 있는 LLM 호출 수 (서버만, 비우면 500). 외부 테스트 서버는 `1500` | | 서버 |
 | `TEST_ROUND`, `APP_VERSION` | 턴 기록(trace)에 남길 외부 테스트 회차(숫자)와 배포한 ai 커밋 7자리 (서버만, 비어 있어도 켜짐) | | 서버 |
 | `LLM_ENABLED` | ai 채팅에서 LLM·임베딩을 부를지 정하는 스위치 (서버만). 비우면 켜지고, `false`를 넣으면 LLM·임베딩을 부르지 않아요. 비용이나 Gemini 오류로 급히 끌 때 써요 | | 서버 |
+| `JIPGE_QUOTA_MEMBERDAILY` | backend로 넘기는 회원 한 명의 하루 AI 질문 수 (서버만). 비우면 30(외부 테스트 값). 팀 내부 테스트 때만 크게 올리고, 외부 테스트 전에는 지워서 30으로 되돌려요. 1 이상이어야 backend가 켜져요 | | 서버 |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_API_KEY` | 예전 LLM·임베딩 키 이름 (서버만). 세 기능이 새 이름으로 바뀌면 `GOOGLE_API_KEY`는 지운다 | ✅ | 서버 |
 | `BACKEND_IMAGE_TAG`, `AI_IMAGE_TAG`, `FRONTEND_IMAGE_TAG` | 운영에서 실행할 앱 이미지 태그 (서버만). CI가 각 레포 `main`에서 만든 `sha-<커밋 7자리>`를 적는다. 비워 두면 서버에서 빌드한 `:server` 이미지를 쓴다. `latest`는 쓰지 않는다 | | 서버 |
 
